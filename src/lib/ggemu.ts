@@ -123,7 +123,10 @@ function withLocalRom(game: PublicGame, approvedId: string): PublicGame {
 // game's static files; the URL names index.html explicitly because the
 // R2 host does not resolve directory index documents.
 const LOCAL_HTML5_BASE = 'https://roms.1231533.com/html5'
-const localHtml5ByApprovedId = localHtml5 as Record<string, { dir: string }>
+const localHtml5ByApprovedId = localHtml5 as Record<
+  string,
+  { dir: string; v?: string; java_server?: string }
+>
 
 function withLocalHtml5(game: PublicGame, approvedId: string): PublicGame {
   const entry = localHtml5ByApprovedId[approvedId]
@@ -134,8 +137,14 @@ function withLocalHtml5(game: PublicGame, approvedId: string): PublicGame {
     ...game,
     // The ?v= tag busts handset heuristic caching of the shell page when a
     // mirrored file changes (the R2 host sends no Cache-Control); bump it
-    // whenever a game's index.html is re-uploaded with a fix.
-    local_html5: { url: `${LOCAL_HTML5_BASE}/${entry.dir}/index.html?v=20261117b` },
+    // whenever a game's index.html is re-uploaded with a fix. An entry may
+    // carry its own tag; the shared default is the original Vice City one.
+    local_html5: {
+      url: `${LOCAL_HTML5_BASE}/${entry.dir}/index.html?v=${entry.v ?? '20261117b'}`,
+      // Set when the web build is a client for a self-hosted game server
+      // that Java Edition players can also join directly (Minecraft).
+      ...(entry.java_server ? { java_server: entry.java_server } : {}),
+    },
   }
 }
 const PAGE_SIZE = 20
@@ -177,7 +186,7 @@ export type PublicGame = {
   game_cover_thumb?: string
   game_video?: string
   local_rom?: { url: string; core: string }
-  local_html5?: { url: string }
+  local_html5?: { url: string; java_server?: string }
   likes_count?: number
   comments_count?: number
   views_count?: number

@@ -429,6 +429,22 @@ function LocalizedGameDetailPage() {
                 </dl>
               </section>
 
+              {game.local_html5?.java_server ? (
+                <section className="rounded-box border border-base-300 bg-base-100 p-5 shadow-sm">
+                  <h2 className="text-lg font-semibold">
+                    {lang === 'zh-CN' ? 'Java 版服务器' : 'Java Edition server'}
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-base-content/70">
+                    {lang === 'zh-CN'
+                      ? '网页版之外，也可以用 Minecraft Java 版客户端直连同一个世界，地址：'
+                      : 'Besides the web version, you can join the same world from the Minecraft Java Edition client:'}
+                  </p>
+                  <code className="mt-2 block select-all break-all rounded bg-base-200 px-3 py-2 font-mono text-sm">
+                    {game.local_html5.java_server}
+                  </code>
+                </section>
+              ) : null}
+
               <TagSection emptyText={t.noData} items={categories} title={t.categories} />
               <TagSection emptyText={t.noData} items={languages} title={t.languages} />
             </aside>
