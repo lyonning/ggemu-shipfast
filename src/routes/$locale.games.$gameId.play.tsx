@@ -86,7 +86,7 @@ function LocalizedPlayGamePage() {
         />
       ) : localHtml5 && playerMode === 'local' ? (
         <EmbeddedGamePlayer
-          allow="autoplay; gamepad; fullscreen; pointer-lock"
+          allow="autoplay; gamepad; fullscreen; pointer-lock; keyboard-lock"
           className="h-full"
           gameId={game.url_slug || game._id || gameId}
           locale={lang}

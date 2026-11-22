@@ -72,6 +72,7 @@ export function EmbeddedGamePlayer({
   onSwitchToEmbed,
 }: Props) {
   const shellRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLIFrameElement>(null)
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState<LoadingState>('loading')
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -125,6 +126,13 @@ export function EmbeddedGamePlayer({
     }
   }
 
+  // Keyboard-driven games (e.g. the Eaglercraft client) only receive keys
+  // while the iframe itself holds focus, so pull focus into it eagerly.
+  function focusFrame() {
+    frameRef.current?.focus()
+    frameRef.current?.contentWindow?.focus()
+  }
+
   function retry() {
     trackGameEvent('game_play_retry', { ...eventParams, retry_count: attempt + 1 })
     setStatus('loading')
@@ -134,6 +142,7 @@ export function EmbeddedGamePlayer({
   return (
     <div
       className={`relative isolate min-h-0 w-full overflow-hidden bg-black text-white ${className}`}
+      onPointerDown={focusFrame}
       ref={shellRef}
     >
       <iframe
@@ -141,8 +150,10 @@ export function EmbeddedGamePlayer({
         allow={allow}
         allowFullScreen
         className="absolute inset-0 h-full w-full border-0 bg-black"
+        ref={frameRef}
         onLoad={() => {
           setStatus('frame-loaded')
+          focusFrame()
           trackGameEvent('game_runtime_loaded', eventParams)
         }}
         src={src}
