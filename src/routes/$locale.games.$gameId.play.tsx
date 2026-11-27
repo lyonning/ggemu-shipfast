@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { EmbeddedGamePlayer } from '#/components/embedded-game-player'
 import { LocalGamePlayer } from '#/components/local-game-player'
@@ -50,11 +50,9 @@ function LocalizedPlayGamePage() {
   const theme = useCurrentSiteTheme()
   const embedSrc = `https://ggemu.com/${lang}/game/${embedId}?${buildEmbedSearch(refcode, isPsp, theme)}`
   // Games with a locally mirrored ROM (Phase 2) play in our own
-  // EmulatorJS player by default; the GGEMU iframe stays one tap away.
-  const [playerMode, setPlayerMode] = useState<'local' | 'embed'>('local')
+  // EmulatorJS player; games without a local build use the GGEMU iframe.
   const localRom = game.local_rom
-  // Self-hosted HTML5 builds play from our own host by default (no GGEMU
-  // device gate); the GGEMU iframe stays one tap away as a fallback.
+  // Self-hosted HTML5 builds play from our own host (no GGEMU device gate).
   const localHtml5 = game.local_html5
 
   // Pin the page while playing: if the document can scroll on a phone, the
@@ -84,23 +82,21 @@ function LocalizedPlayGamePage() {
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-black">
-      {localRom && playerMode === 'local' ? (
+      {localRom ? (
         <LocalGamePlayer
           className="h-full"
           core={localRom.core}
           gameId={game.url_slug || game._id || gameId}
           gameName={game.name ?? 'Retro game'}
           locale={lang}
-          onSwitchToEmbed={() => setPlayerMode('embed')}
           romUrl={localRom.url}
         />
-      ) : localHtml5 && playerMode === 'local' ? (
+      ) : localHtml5 ? (
         <EmbeddedGamePlayer
           allow="autoplay; gamepad; fullscreen; pointer-lock; keyboard-lock"
           className="h-full"
           gameId={game.url_slug || game._id || gameId}
           locale={lang}
-          onSwitchToEmbed={() => setPlayerMode('embed')}
           playerType="html5"
           src={localHtml5.url}
           title={game.name ?? 'Retro game'}

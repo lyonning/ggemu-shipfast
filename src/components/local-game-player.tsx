@@ -34,7 +34,6 @@ type PlayerCopy = {
   retry: string
   fullscreen: string
   exitFullscreen: string
-  switchToEmbed: string
 }
 
 const copy: Record<Locale, PlayerCopy> = {
@@ -42,31 +41,28 @@ const copy: Record<Locale, PlayerCopy> = {
     loading: '正在加载本地模拟器…',
     tapHint: '加载完成后，点一下画面开始游戏',
     errorTitle: '本地模拟器加载失败',
-    errorBody: '模拟器文件没能加载出来，多半是网络中断。可以重试，或切换到 GGEMU 播放器。',
+    errorBody: '模拟器文件没能加载出来，多半是网络中断，请重试。',
     retry: '重新加载',
     fullscreen: '全屏',
     exitFullscreen: '退出全屏',
-    switchToEmbed: '用 GGEMU 播放器',
   },
   en: {
     loading: 'Loading the local emulator…',
     tapHint: 'When loading finishes, tap the screen to start',
     errorTitle: 'Local emulator failed to load',
-    errorBody: 'The emulator files could not be loaded, most likely a network issue. Retry, or switch to the GGEMU player.',
+    errorBody: 'The emulator files could not be loaded, most likely a network issue. Please retry.',
     retry: 'Reload player',
     fullscreen: 'Fullscreen',
     exitFullscreen: 'Exit fullscreen',
-    switchToEmbed: 'Use GGEMU player',
   },
   ja: {
     loading: 'ローカルエミュレータを読み込み中…',
     tapHint: '読み込みが終わったら、画面をタップして開始',
     errorTitle: 'ローカルエミュレータの読み込みに失敗しました',
-    errorBody: 'エミュレータファイルを読み込めませんでした。ネットワークの問題の可能性があります。再試行するか、GGEMU プレイヤーに切り替えてください。',
+    errorBody: 'エミュレータファイルを読み込めませんでした。ネットワークの問題の可能性があります。再試行してください。',
     retry: '再読み込み',
     fullscreen: '全画面',
     exitFullscreen: '全画面を終了',
-    switchToEmbed: 'GGEMU プレイヤーを使う',
   },
 }
 
@@ -77,7 +73,6 @@ type Props = {
   locale: Locale
   gameId?: string
   className?: string
-  onSwitchToEmbed: () => void
 }
 
 export function LocalGamePlayer({
@@ -87,7 +82,6 @@ export function LocalGamePlayer({
   locale,
   gameId,
   className = '',
-  onSwitchToEmbed,
 }: Props) {
   const shellRef = useRef<HTMLDivElement>(null)
   const [attempt, setAttempt] = useState(0)
@@ -210,23 +204,11 @@ export function LocalGamePlayer({
               <button className="btn btn-primary" onClick={retry} type="button">
                 {t.retry}
               </button>
-              <button className="btn btn-ghost border border-white/30" onClick={onSwitchToEmbed} type="button">
-                {t.switchToEmbed}
-              </button>
             </div>
           </div>
         </div>
       ) : null}
       <div className="absolute right-2 top-2 z-20 flex gap-2">
-        <button
-          aria-label={t.switchToEmbed}
-          className="btn btn-sm border border-white/30 bg-black/75 text-white hover:bg-black"
-          onClick={onSwitchToEmbed}
-          type="button"
-        >
-          <i className="ri-swap-box-line" aria-hidden="true" />
-          <span className="hidden sm:inline">{t.switchToEmbed}</span>
-        </button>
         <button
           aria-label={isFullscreen ? t.exitFullscreen : t.fullscreen}
           className="btn btn-sm border border-white/30 bg-black/75 text-white hover:bg-black"
