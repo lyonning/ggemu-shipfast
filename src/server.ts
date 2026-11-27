@@ -20,6 +20,10 @@ import {
 // anything carrying a query string outside the rankings `board` whitelist —
 // those always render fresh.
 
+declare const __BUILD_ID__: string | undefined
+
+const BUILD_ID = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev'
+
 const EDGE_CACHE_TTL_SECONDS = 3600
 const LOCALES = new Set(['zh-CN', 'en', 'ja'])
 const RANKING_BOARDS = new Set(['popular', 'rising', 'latest'])
@@ -79,7 +83,12 @@ const fetchWithEdgeCache: WorkerFetch = async (request, env, ctx) => {
   }
 
   const cache = caches.default
-  const cacheKey = new Request(key, { method: 'GET' })
+  // Cached HTML references hashed asset files that stop existing as soon as
+  // a new build is deployed, so the key must change with every build —
+  // otherwise a warm edge cache replays pre-deploy HTML whose CSS/JS 404s
+  // and the page renders unstyled until the entry expires.
+  const versionedKey = `${key}${key.includes('?') ? '&' : '?'}__build=${BUILD_ID}`
+  const cacheKey = new Request(versionedKey, { method: 'GET' })
 
   const hit = await cache.match(cacheKey)
   if (hit) {

@@ -27,6 +27,9 @@ function cloudflareWorkersClientShim() {
 }
 
 const config = defineConfig({
+  // Unique per build; src/server.ts folds it into the edge-cache key so a
+  // deploy never replays HTML rendered by a previous build.
+  define: { __BUILD_ID__: JSON.stringify(new Date().toISOString()) },
   resolve: { tsconfigPaths: true },
   plugins: [
     cloudflareWorkersClientShim(),
