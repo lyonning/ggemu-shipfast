@@ -54,6 +54,9 @@ function LocalizedPlayGamePage() {
   const localRom = game.local_rom
   // Self-hosted HTML5 builds play from our own host (no GGEMU device gate).
   const localHtml5 = game.local_html5
+  // Vice City's own HUD (cash, minimap) sits under the top-right controls,
+  // so its play page keeps only a transparent fullscreen button there.
+  const isViceCity = (game.url_slug || game._id || gameId) === 'vice-city-html5-2002'
 
   // Pin the page while playing: if the document can scroll on a phone, the
   // player controls at the top can slide out of view mid-game.
@@ -94,6 +97,7 @@ function LocalizedPlayGamePage() {
       ) : localHtml5 ? (
         <EmbeddedGamePlayer
           allow="autoplay; gamepad; fullscreen; pointer-lock; keyboard-lock"
+          bareControls={isViceCity}
           className="h-full"
           gameId={game.url_slug || game._id || gameId}
           locale={lang}

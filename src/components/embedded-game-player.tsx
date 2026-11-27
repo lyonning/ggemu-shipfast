@@ -54,6 +54,9 @@ type Props = {
   className?: string
   gameId?: string
   playerType?: 'game' | 'live' | 'rom' | 'html5'
+  // Bare controls: no reload button and a transparent fullscreen button,
+  // for games whose own HUD occupies the top-right corner.
+  bareControls?: boolean
 }
 
 export function EmbeddedGamePlayer({
@@ -64,6 +67,7 @@ export function EmbeddedGamePlayer({
   className = '',
   gameId,
   playerType = 'game',
+  bareControls = false,
 }: Props) {
   const shellRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -187,18 +191,24 @@ export function EmbeddedGamePlayer({
           right: 'max(0.5rem, env(safe-area-inset-right))',
         }}
       >
-        <button
-          aria-label={t.retry}
-          className="btn btn-sm border border-white/40 bg-black/85 text-white shadow-lg hover:bg-black max-sm:btn-md"
-          onClick={retry}
-          type="button"
-        >
-          <i className="ri-refresh-line" aria-hidden="true" />
-          <span className="hidden sm:inline">{t.retry}</span>
-        </button>
+        {bareControls ? null : (
+          <button
+            aria-label={t.retry}
+            className="btn btn-sm border border-white/40 bg-black/85 text-white shadow-lg hover:bg-black max-sm:btn-md"
+            onClick={retry}
+            type="button"
+          >
+            <i className="ri-refresh-line" aria-hidden="true" />
+            <span className="hidden sm:inline">{t.retry}</span>
+          </button>
+        )}
         <button
           aria-label={isFullscreen ? t.exitFullscreen : t.fullscreen}
-          className="btn btn-sm border border-white/40 bg-black/85 text-white shadow-lg hover:bg-black max-sm:btn-md"
+          className={
+            bareControls
+              ? 'btn btn-sm border-transparent bg-transparent text-white shadow-none drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] hover:bg-transparent max-sm:btn-md'
+              : 'btn btn-sm border border-white/40 bg-black/85 text-white shadow-lg hover:bg-black max-sm:btn-md'
+          }
           onClick={toggleFullscreen}
           type="button"
         >
