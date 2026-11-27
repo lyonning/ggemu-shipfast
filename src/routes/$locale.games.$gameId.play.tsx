@@ -57,6 +57,16 @@ function LocalizedPlayGamePage() {
   // device gate); the GGEMU iframe stays one tap away as a fallback.
   const localHtml5 = game.local_html5
 
+  // Pin the page while playing: if the document can scroll on a phone, the
+  // player controls at the top can slide out of view mid-game.
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [])
+
   useEffect(() => {
     return () => {
       if (!isPsp || !window.crossOriginIsolated) {
@@ -73,7 +83,7 @@ function LocalizedPlayGamePage() {
   }, [isPsp])
 
   return (
-    <main className="h-screen h-[100dvh] min-h-0 bg-black">
+    <main className="fixed inset-0 overflow-hidden bg-black">
       {localRom && playerMode === 'local' ? (
         <LocalGamePlayer
           className="h-full"

@@ -185,11 +185,18 @@ export function EmbeddedGamePlayer({
           </div>
         </div>
       ) : null}
-      <div className="absolute right-2 top-2 z-20 flex gap-2">
+      <div
+        className="absolute z-30 flex gap-2"
+        style={{
+          // Keep the controls clear of notches and rounded corners on phones.
+          top: 'max(0.5rem, env(safe-area-inset-top))',
+          right: 'max(0.5rem, env(safe-area-inset-right))',
+        }}
+      >
         {onSwitchToEmbed ? (
           <button
             aria-label={t.switchToEmbed}
-            className="btn btn-sm border border-white/30 bg-black/75 text-white hover:bg-black"
+            className="btn btn-sm border border-white/40 bg-black/85 text-white shadow-lg hover:bg-black max-sm:btn-md"
             onClick={onSwitchToEmbed}
             type="button"
           >
@@ -199,7 +206,7 @@ export function EmbeddedGamePlayer({
         ) : null}
         <button
           aria-label={t.retry}
-          className="btn btn-sm border border-white/30 bg-black/75 text-white hover:bg-black"
+          className="btn btn-sm border border-white/40 bg-black/85 text-white shadow-lg hover:bg-black max-sm:btn-md"
           onClick={retry}
           type="button"
         >
@@ -208,12 +215,14 @@ export function EmbeddedGamePlayer({
         </button>
         <button
           aria-label={isFullscreen ? t.exitFullscreen : t.fullscreen}
-          className="btn btn-sm border border-white/30 bg-black/75 text-white hover:bg-black"
+          className="btn btn-sm border border-white/40 bg-black/85 text-white shadow-lg hover:bg-black max-sm:btn-md"
           onClick={toggleFullscreen}
           type="button"
         >
           <i className={isFullscreen ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line'} aria-hidden="true" />
-          <span className="hidden sm:inline">{isFullscreen ? t.exitFullscreen : t.fullscreen}</span>
+          {/* The label stays visible on small screens so the fullscreen
+              control is easy to find while a game is running. */}
+          <span>{isFullscreen ? t.exitFullscreen : t.fullscreen}</span>
         </button>
       </div>
       {fullscreenError ? (
