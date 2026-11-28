@@ -28734,5 +28734,21 @@
     "territory_confirmed": true,
     "assets_confirmed": true,
     "notes": "Auto-added by catalog sync under the site owner blanket approval (2026-11-02) and standing auto-sync instruction (2026-11-03); not individually evidence-reviewed per game."
+  },
+  {
+    "game_id": "night-market-merge-html5-2026",
+    "status": "approved",
+    "rights_holder": "nexu-io (OpenGame / OpenMotion)",
+    "license_basis": "Apache License 2.0 — reskin of the Merge Bakery template from nexu-io/opengame; renamed and re-themed by RetroPlay, license text ships in the game bundle (LICENSE.txt)",
+    "evidence_url": "https://github.com/nexu-io/opengame/blob/main/LICENSE",
+    "approved_by": "Hosu",
+    "approved_at": "2026-11-28",
+    "expires_at": "",
+    "commercial_use": true,
+    "third_party_embed": true,
+    "public_play": true,
+    "territory_confirmed": true,
+    "assets_confirmed": true,
+    "notes": "Individually reviewed open-license record (not part of the 2026-11-02 blanket approval). Source verified 2026-11-28: template code and art are original to the repo, no external assets, Apache-2.0."
   }
 ]

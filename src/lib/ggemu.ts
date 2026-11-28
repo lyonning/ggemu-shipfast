@@ -6,6 +6,7 @@ import fcCartridges from '../../config/fc-cartridges.json'
 import localRoms from '../../config/local-roms.json'
 import localHtml5 from '../../config/local-html5.json'
 import localKeywords from '../../config/local-keywords.json'
+import localGames from '../../config/local-games.json'
 import rankingsData from '../../config/rankings-data.json'
 import { getCollectionDef } from './collections'
 
@@ -25,6 +26,19 @@ for (const game of snapshotGames) {
   if (game._approved_id) snapshotByApprovedId.set(game._approved_id, game)
   if (game.url_slug) snapshotByApprovedId.set(game.url_slug, game)
   if (game._id) snapshotByApprovedId.set(game._id, game)
+}
+
+// Local-only games (config/local-games.json): titles that exist only on
+// RetroPlay (e.g. open-licensed HTML5 reskins) and have no upstream GGEMU
+// entry. They live in their own config so the upstream-driven snapshot
+// refresh and catalog sync cannot wipe them; the approval gate in
+// game-policy.ts still applies to them like any other game.
+const localGamesList = localGames as Array<SnapshotGame>
+const localGameById = new Map<string, SnapshotGame>()
+for (const game of localGamesList) {
+  if (game._approved_id) localGameById.set(game._approved_id, game)
+  if (game.url_slug) localGameById.set(game.url_slug, game)
+  if (game._id) localGameById.set(game._id, game)
 }
 
 function stripSnapshotFields(game: SnapshotGame): PublicGame {
@@ -65,12 +79,15 @@ function withLocalKeywords<T extends PublicGame>(game: T): T {
 }
 
 function getSnapshotCatalog(): Array<PublicGame> {
+  const localOnly = localGamesList.filter((game) => isApprovedGame(game))
   return dedupeGames(
-    snapshotGames.map((game) => withLocalKeywords(withLocalCover(stripSnapshotFields(game)))),
+    [...snapshotGames, ...localOnly].map((game) => withLocalKeywords(withLocalCover(stripSnapshotFields(game)))),
   )
 }
 
 function getSnapshotGame(id: string): PublicGame | null {
+  const local = localGameById.get(id)
+  if (local) return withLocalCover(stripSnapshotFields(local))
   const snapshot = snapshotByApprovedId.get(id)
   return snapshot ? withLocalCover(stripSnapshotFields(snapshot)) : null
 }
@@ -473,9 +490,13 @@ async function buildApprovedCatalog() {
     page += 1
   }
 
+  const upstreamGames = dedupeGames(games).map((game) => withLocalKeywords(withLocalCover(game)))
+  const localOnly = localGamesList
+    .filter((game) => isApprovedGame(game))
+    .map((game) => withLocalKeywords(withLocalCover(stripSnapshotFields(game))))
   approvedCatalogCache = {
     expiresAt: Date.now() + APPROVED_CATALOG_TTL_MS,
-    games: dedupeGames(games).map((game) => withLocalKeywords(withLocalCover(game))),
+    games: dedupeGames([...upstreamGames, ...localOnly]),
   }
   return approvedCatalogCache.games
 }
