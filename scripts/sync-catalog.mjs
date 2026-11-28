@@ -8,6 +8,7 @@
  *
  * Safety rules:
  * - Additions only. Games that disappear upstream are REPORTED, never removed.
+ * - Owner-delisted games (config/excluded-games.json) are never re-added.
  * - Anomaly guard: if the fetched inventory is smaller than 90% of the
  *   currently approved count, the run aborts and writes nothing.
  * - Default mode is a dry run. Pass --write to persist changes.
@@ -20,6 +21,7 @@ import { resolve } from 'node:path'
 const ROOT = process.cwd()
 const APPROVED = resolve(ROOT, 'config/approved-games.json')
 const REVIEWS = resolve(ROOT, 'config/game-rights-reviews.json')
+const EXCLUDED = resolve(ROOT, 'config/excluded-games.json')
 const API = 'https://ggemu.com/api/games/search'
 const PAGE_SIZE = 100
 const WRITE = process.argv.includes('--write')
@@ -74,11 +76,14 @@ async function fetchInventory() {
 
 const approved = JSON.parse(await readFile(APPROVED, 'utf8'))
 const reviews = JSON.parse(await readFile(REVIEWS, 'utf8'))
+const excluded = await readFile(EXCLUDED, 'utf8').then(JSON.parse).catch(() => [])
 const inventory = await fetchInventory()
 
 const approvedSet = new Set(approved)
+const excludedSet = new Set(excluded)
 const inventorySet = new Set(inventory.map(g => g.game_id))
-const added = inventory.filter(g => !approvedSet.has(g.game_id))
+const added = inventory.filter(g => !approvedSet.has(g.game_id) && !excludedSet.has(g.game_id))
+const excludedSkipped = inventory.filter(g => excludedSet.has(g.game_id)).map(g => g.game_id)
 const removedUpstream = approved.filter(id => !inventorySet.has(id))
 
 const summary = {
@@ -87,6 +92,7 @@ const summary = {
   approved_before: approved.length,
   added_count: added.length,
   added: added.map(g => g.game_id),
+  excluded_skipped: excludedSkipped,
   removed_upstream_count: removedUpstream.length,
   removed_upstream_report_only: removedUpstream,
   approved_after: approved.length + added.length,

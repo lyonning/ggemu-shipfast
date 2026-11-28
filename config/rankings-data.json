@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-21T00:26:50.398Z",
+  "generated_at": "2026-11-28T13:45:37.651Z",
   "history_days": 14,
   "latest": [
     "home-sheep-home-2-lost-underground-flash-2012",
@@ -118,7 +118,6 @@
     "3d-pinball-space-cadet-html5-1995",
     "warriors-of-fate-ii-arcade-1992",
     "cadillacs-and-dinosaurs-arcade-1993",
-    "minecraft-offline-edition-html5-2011",
     "wow-new-fantasia-arcade-2002",
     "super-mario-bros-nes-1985",
     "contra-gender-swap-nes-1988",
@@ -203,127 +202,116 @@
     "naruto-shippuden-ultimate-impact-psp-2011",
     "harry-potter-and-the-philosopher-s-stone-ps1-2001",
     "giga-wing-arcade-1999",
-    "raiden-arcade-1990"
+    "raiden-arcade-1990",
+    "street-fight-iii-new-generation-arcade-1997"
   ],
   "rising": [
     {
-      "gain": 24336,
+      "gain": 22689,
       "id": "vice-city-html5-2002"
     },
     {
-      "gain": 7698,
+      "gain": 7035,
       "id": "the-king-of-fighters-97-plus-arcade-1997"
     },
     {
-      "gain": 1980,
+      "gain": 1834,
       "id": "sanguosha-html5-2011"
     },
     {
-      "gain": 1735,
+      "gain": 1595,
       "id": "angry-birds-html5-2009"
     },
     {
-      "gain": 1014,
+      "gain": 947,
       "id": "subway-surf-web-html5-2012"
     },
     {
-      "gain": 934,
-      "id": "minecraft-offline-edition-html5-2011"
-    },
-    {
-      "gain": 845,
+      "gain": 794,
       "id": "ra2web-html5-2026"
     },
     {
-      "gain": 785,
+      "gain": 708,
       "id": "the-king-of-fighters-97-arcade-1997"
     },
     {
-      "gain": 559,
+      "gain": 497,
       "id": "contra-nes-1988"
     },
     {
-      "gain": 458,
-      "id": "grand-theft-auto-chinatown-wars-nds-2009"
-    },
-    {
-      "gain": 456,
-      "id": "super-mario-bros-nes-1985"
-    },
-    {
-      "gain": 443,
+      "gain": 433,
       "id": "tarzan-chuan-tian-guan-2-arcade-1998"
     },
     {
-      "gain": 403,
-      "id": "age-of-empires-ii-dos-1999"
+      "gain": 433,
+      "id": "grand-theft-auto-chinatown-wars-nds-2009"
     },
     {
-      "gain": 399,
+      "gain": 418,
+      "id": "super-mario-bros-nes-1985"
+    },
+    {
+      "gain": 375,
       "id": "taiko-no-tatsujin-taiko-web-html5-2011"
     },
     {
-      "gain": 382,
+      "gain": 359,
       "id": "cadillacs-and-dinosaurs-arcade-1993"
     },
     {
-      "gain": 357,
+      "gain": 352,
+      "id": "age-of-empires-ii-dos-1999"
+    },
+    {
+      "gain": 341,
       "id": "mahjong-chao-ji-man-guan-2-arcade-2002"
     },
     {
-      "gain": 350,
+      "gain": 333,
       "id": "wow-new-fantasia-arcade-2002"
     },
     {
-      "gain": 329,
+      "gain": 302,
       "id": "mahjong-denshi-kiban-html5-1981"
     },
     {
-      "gain": 317,
+      "gain": 302,
       "id": "jian-xia-qing-yuan-wai-chuan-yue-ying-chuan-shuo-html5-2001"
     },
     {
-      "gain": 286,
+      "gain": 267,
       "id": "3d-pinball-space-cadet-html5-1995"
     },
     {
-      "gain": 265,
+      "gain": 242,
       "id": "the-king-of-fighters-2002-arcade-2002"
     },
     {
-      "gain": 258,
-      "id": "neighbours-from-hell-flash-2003"
-    },
-    {
-      "gain": 251,
+      "gain": 237,
       "id": "the-king-of-fighters-98-arcade-1998"
     },
     {
-      "gain": 248,
-      "id": "king-of-fighters-10th-anniversary-2005-other-2005"
-    },
-    {
-      "gain": 235,
+      "gain": 222,
       "id": "tenkai-arcade-1999"
     },
     {
-      "gain": 222,
-      "id": "flowline-an-endless-mountain-html5"
+      "gain": 218,
+      "id": "neighbours-from-hell-flash-2003"
     },
     {
-      "gain": 220,
+      "gain": 210,
       "id": "murdoku-html5-2026"
     },
     {
-      "gain": 212,
-      "id": "san-guo-qun-ying-zhuan-2-html5-1998"
+      "gain": 208,
+      "id": "king-of-fighters-10th-anniversary-2005-other-2005"
     },
     {
-      "gain": 202,
-      "id": "geometry-dash-advance-gba-2025"
+      "gain": 205,
+      "id": "flowline-an-endless-mountain-html5"
     },
     {
-      "gain": 198,
+      "gain": 192,
       "id": "warriors-of-fate-ii-arcade-1992"
     },
     {
@@ -331,156 +319,140 @@
       "id": "super-mario-64-n64-1996"
     },
     {
+      "gain": 189,
+      "id": "san-guo-qun-ying-zhuan-2-html5-1998"
+    },
+    {
       "gain": 185,
       "id": "brotato-html5-2022"
     },
     {
-      "gain": 184,
-      "id": "shuang-long-qiang-zhu-3-arcade-1999"
+      "gain": 183,
+      "id": "geometry-dash-advance-gba-2025"
     },
     {
       "gain": 181,
       "id": "minecraft-26-html5-2026"
     },
     {
-      "gain": 181,
-      "id": "tower-bloxx-flash"
-    },
-    {
-      "gain": 180,
-      "id": "governor-of-poker-flash-2005"
+      "gain": 178,
+      "id": "shuang-long-qiang-zhu-3-arcade-1999"
     },
     {
       "gain": 176,
       "id": "the-legend-of-zelda-ocarina-of-time-n64-1998"
     },
     {
-      "gain": 171,
+      "gain": 170,
+      "id": "governor-of-poker-flash-2005"
+    },
+    {
+      "gain": 168,
+      "id": "tower-bloxx-flash"
+    },
+    {
+      "gain": 162,
       "id": "assassins-creed-java-2007"
-    },
-    {
-      "gain": 163,
-      "id": "chao-ji-dou-di-zhu-arcade-2007"
-    },
-    {
-      "gain": 163,
-      "id": "tekken-3-ps1-1997"
-    },
-    {
-      "gain": 161,
-      "id": "commandos-dos-1998"
-    },
-    {
-      "gain": 159,
-      "id": "grand-theft-auto-2-ps1-1999"
     },
     {
       "gain": 155,
       "id": "dragon-ball-gt-transformation-cn-gba-2005"
     },
     {
-      "gain": 155,
-      "id": "need-for-speed-most-wanted-nds-2005"
-    },
-    {
       "gain": 147,
-      "id": "lucky-grand-slam-arcade-1994"
-    },
-    {
-      "gain": 147,
-      "id": "pokemon-emerald-gba-2004"
+      "id": "grand-theft-auto-2-ps1-1999"
     },
     {
       "gain": 146,
-      "id": "warriors-of-fate-ii-sanjiansheng-arcade-1993"
+      "id": "chao-ji-dou-di-zhu-arcade-2007"
     },
     {
-      "gain": 145,
+      "gain": 143,
+      "id": "tekken-3-ps1-1997"
+    },
+    {
+      "gain": 138,
+      "id": "lucky-grand-slam-arcade-1994"
+    },
+    {
+      "gain": 138,
+      "id": "need-for-speed-most-wanted-nds-2005"
+    },
+    {
+      "gain": 138,
       "id": "call-of-duty-black-ops-nds-2010"
     },
     {
-      "gain": 134,
-      "id": "knights-of-valour-plus-arcade-1999"
+      "gain": 136,
+      "id": "pokemon-emerald-gba-2004"
     },
     {
-      "gain": 132,
+      "gain": 136,
+      "id": "commandos-dos-1998"
+    },
+    {
+      "gain": 135,
+      "id": "warriors-of-fate-ii-sanjiansheng-arcade-1993"
+    },
+    {
+      "gain": 128,
       "id": "bleach-vs-naruto-35b-flash-2015"
     },
     {
-      "gain": 130,
-      "id": "asphalt-6-adrenaline-java-2010"
-    },
-    {
-      "gain": 126,
-      "id": "long-hu-bang-2-arcade-1996"
+      "gain": 127,
+      "id": "knights-of-valour-plus-arcade-1999"
     },
     {
       "gain": 124,
-      "id": "snooker-ai-html5"
+      "id": "asphalt-6-adrenaline-java-2010"
     },
     {
       "gain": 118,
       "id": "pokemon-heartgold-nds-2009"
     },
     {
-      "gain": 117,
-      "id": "battle-city-nes-1985"
-    },
-    {
-      "gain": 112,
-      "id": "metal-slug-arcade-1996"
-    },
-    {
-      "gain": 112,
-      "id": "min-guo-jiao-yu-wei-yuan-hui-arcade-1993"
-    },
-    {
-      "gain": 109,
-      "id": "road-rash-dos-1996"
+      "gain": 116,
+      "id": "long-hu-bang-2-arcade-1996"
     },
     {
       "gain": 108,
-      "id": "super-mario-bros-4-the-undiscovered-zones-v2-nes-2017"
+      "id": "snooker-ai-html5"
+    },
+    {
+      "gain": 106,
+      "id": "min-guo-jiao-yu-wei-yuan-hui-arcade-1993"
     },
     {
       "gain": 105,
-      "id": "super-mario-3d-world-64-n64-2017"
+      "id": "battle-city-nes-1985"
     },
     {
-      "gain": 105,
-      "id": "69d19267eb21396d619596ca"
-    },
-    {
-      "gain": 104,
-      "id": "contra-gender-swap-nes-1988"
+      "gain": 100,
+      "id": "road-rash-dos-1996"
     },
     {
       "gain": 99,
-      "id": "metal-slug-3-arcade-2000"
+      "id": "contra-gender-swap-nes-1988"
     },
     {
       "gain": 98,
-      "id": "king-of-gladiator-arcade-2002"
+      "id": "metal-slug-arcade-1996"
     },
     {
-      "gain": 97,
-      "id": "snow-bros-arcade-1990"
+      "gain": 96,
+      "id": "super-mario-bros-4-the-undiscovered-zones-v2-nes-2017"
     },
     {
       "gain": 95,
-      "id": "doudizhu-html5-2013"
-    },
-    {
-      "gain": 94,
-      "id": "ouran-high-school-host-club-ds-nds-2009"
-    },
-    {
-      "gain": 94,
-      "id": "initial-d-another-stage-gba-2003"
+      "id": "king-of-gladiator-arcade-2002"
     },
     {
       "gain": 93,
-      "id": "undertale-html5-2015"
+      "id": "super-mario-3d-world-64-n64-2017"
+    },
+    {
+      "gain": 91,
+      "id": "snow-bros-arcade-1990"
     },
     {
       "gain": 90,
@@ -491,56 +463,40 @@
       "id": "naruto-rpg-cn-gba-2003"
     },
     {
-      "gain": 89,
-      "id": "winning-eleven-4-ps1-1999"
+      "gain": 87,
+      "id": "doudizhu-html5-2013"
     },
     {
       "gain": 86,
-      "id": "bleach-vs-naruto-demo-html5-2014"
+      "id": "ouran-high-school-host-club-ds-nds-2009"
     },
     {
-      "gain": 85,
-      "id": "crayon-shin-chan-densetsu-no-omake-o-mikke-gba-2004"
+      "gain": 86,
+      "id": "metal-slug-3-arcade-2000"
     },
     {
-      "gain": 84,
-      "id": "naruto-shippuden-ultimate-impact-psp-2011"
+      "gain": 82,
+      "id": "initial-d-another-stage-gba-2003"
     },
     {
-      "gain": 80,
-      "id": "coin-pusher-html5-2024"
+      "gain": 82,
+      "id": "69d19267eb21396d619596ca"
     },
     {
-      "gain": 79,
-      "id": "pokemon-quetzal-cn-gba-2023"
-    },
-    {
-      "gain": 79,
-      "id": "jin-yong-heroes-3-flash-2009"
-    },
-    {
-      "gain": 79,
-      "id": "neo-bomber-man-arcade-1997"
+      "gain": 81,
+      "id": "winning-eleven-4-ps1-1999"
     },
     {
       "gain": 77,
-      "id": "xin-jian-xia-qing-yuan-html5-2001"
+      "id": "pokemon-quetzal-cn-gba-2023"
     },
     {
-      "gain": 76,
-      "id": "tomodachi-collection-nds-2009"
-    },
-    {
-      "gain": 76,
-      "id": "oriental-legend-arcade-1997"
+      "gain": 77,
+      "id": "naruto-shippuden-ultimate-impact-psp-2011"
     },
     {
       "gain": 75,
-      "id": "initial-d-another-stage-cn-gba-2002"
-    },
-    {
-      "gain": 75,
-      "id": "pipi-and-bibis-other-1991"
+      "id": "coin-pusher-html5-2024"
     },
     {
       "gain": 75,
@@ -548,63 +504,107 @@
     },
     {
       "gain": 73,
+      "id": "xin-jian-xia-qing-yuan-html5-2001"
+    },
+    {
+      "gain": 72,
+      "id": "bleach-vs-naruto-demo-html5-2014"
+    },
+    {
+      "gain": 72,
       "id": "69ccc9cae9b9c3b4b736ef66"
     },
     {
-      "gain": 70,
-      "id": "pokemon-white-2-nds-2012"
+      "gain": 71,
+      "id": "neo-bomber-man-arcade-1997"
     },
     {
       "gain": 70,
-      "id": "metal-slug-x-arcade-1999"
-    },
-    {
-      "gain": 69,
-      "id": "star-3-in-1-arcade-2001"
+      "id": "initial-d-another-stage-cn-gba-2002"
     },
     {
       "gain": 68,
-      "id": "bleach-vs-naruto-3-01-flash-2007"
+      "id": "undertale-html5-2015"
     },
     {
       "gain": 68,
-      "id": "harry-potter-and-the-philosopher-s-stone-ps1-2001"
-    },
-    {
-      "gain": 68,
-      "id": "rhythm-tengoku-gold-nds-2008"
+      "id": "jin-yong-heroes-3-flash-2009"
     },
     {
       "gain": 67,
-      "id": "rexue-jietou-java-2007"
+      "id": "crayon-shin-chan-densetsu-no-omake-o-mikke-gba-2004"
+    },
+    {
+      "gain": 67,
+      "id": "pipi-and-bibis-other-1991"
+    },
+    {
+      "gain": 67,
+      "id": "oriental-legend-arcade-1997"
     },
     {
       "gain": 66,
-      "id": "super-mario-world-snes-1990"
+      "id": "pokemon-white-2-nds-2012"
     },
     {
       "gain": 66,
-      "id": "fifa-2000-major-league-soccer-ps1-1999"
+      "id": "rhythm-tengoku-gold-nds-2008"
     },
     {
-      "gain": 66,
-      "id": "gals-panic-arcade"
+      "gain": 64,
+      "id": "bleach-vs-naruto-3-01-flash-2007"
     },
     {
-      "gain": 65,
-      "id": "street-fighter-ii-champion-edition-arcade-1992"
+      "gain": 64,
+      "id": "metal-slug-x-arcade-1999"
     },
     {
       "gain": 63,
-      "id": "pokemon-white-nds-2010"
-    },
-    {
-      "gain": 63,
-      "id": "mugen-html5-1999"
+      "id": "tomodachi-collection-nds-2009"
     },
     {
       "gain": 63,
       "id": "grand-theft-auto-ps1-1997"
+    },
+    {
+      "gain": 62,
+      "id": "rexue-jietou-java-2007"
+    },
+    {
+      "gain": 62,
+      "id": "star-3-in-1-arcade-2001"
+    },
+    {
+      "gain": 62,
+      "id": "street-fighter-ii-champion-edition-arcade-1992"
+    },
+    {
+      "gain": 60,
+      "id": "harry-potter-and-the-philosopher-s-stone-ps1-2001"
+    },
+    {
+      "gain": 60,
+      "id": "super-mario-world-snes-1990"
+    },
+    {
+      "gain": 59,
+      "id": "the-king-of-fighters-99-arcade-1999"
+    },
+    {
+      "gain": 58,
+      "id": "gals-panic-arcade"
+    },
+    {
+      "gain": 57,
+      "id": "ni-zhuan-cai-pan-4-nds-2007"
+    },
+    {
+      "gain": 57,
+      "id": "jianxia-qingyuan-2-html5-2000"
+    },
+    {
+      "gain": 57,
+      "id": "fifa-2000-major-league-soccer-ps1-1999"
     }
   ]
 }

@@ -13696,22 +13696,6 @@
     "notes": "Bulk-approved by the site owner for the Phase 1 launch; not individually evidence-reviewed per game."
   },
   {
-    "game_id": "minecraft-offline-edition-html5-2011",
-    "status": "approved",
-    "rights_holder": "Mojang Studios",
-    "license_basis": "Site owner blanket approval for the GGEMU embed catalog (RetroPlay SEA owner decision, 2026-11-02)",
-    "evidence_url": "https://ggemu.com/en/game/minecraft-offline-edition-html5-2011",
-    "approved_by": "Hosu",
-    "approved_at": "2026-11-02",
-    "expires_at": "",
-    "commercial_use": true,
-    "third_party_embed": true,
-    "public_play": true,
-    "territory_confirmed": true,
-    "assets_confirmed": true,
-    "notes": "Bulk-approved by the site owner for the Phase 1 launch; not individually evidence-reviewed per game."
-  },
-  {
     "game_id": "minesweeper-html5-1990",
     "status": "approved",
     "rights_holder": "MICROSOFT",
