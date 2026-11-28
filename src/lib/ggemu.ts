@@ -7,6 +7,7 @@ import localRoms from '../../config/local-roms.json'
 import localHtml5 from '../../config/local-html5.json'
 import localKeywords from '../../config/local-keywords.json'
 import localGames from '../../config/local-games.json'
+import heroOverrides from '../../config/hero-overrides.json'
 import rankingsData from '../../config/rankings-data.json'
 import { getCollectionDef } from './collections'
 
@@ -981,6 +982,12 @@ export type HomeRailsData = {
   rising: Array<RankingEntry>
 }
 
+// Owner-curated hero swaps (config/hero-overrides.json, keyed by the
+// url_slug of a top-3 game): the mapped game takes its slot in the
+// homepage hero carousel. Applied at read time, so a daily snapshot
+// refresh cannot wipe it.
+const heroReplacements = heroOverrides as Record<string, string>
+
 export const getHomeRailsData = createServerFn({ method: 'GET' }).handler(
   async () => {
     const catalog = getSnapshotCatalog()
@@ -994,8 +1001,17 @@ export const getHomeRailsData = createServerFn({ method: 'GET' }).handler(
       if (game) rising.push({ game, gain: item.gain })
     }
 
+    const heroTop = byPlays.slice(0, 3)
+    const hero = heroTop.map((game) => {
+      const replacementId = heroReplacements[game.url_slug ?? '']
+      if (!replacementId || heroTop.some((top) => top.url_slug === replacementId)) {
+        return game
+      }
+      return byPlays.find((candidate) => candidate.url_slug === replacementId) ?? game
+    })
+
     return {
-      hero: byPlays.slice(0, 3),
+      hero,
       latest: catalog.slice(0, 10),
       mahjong: matchThemeGames(catalog, 'mahjong').slice(0, 10),
       popular: byPlays.slice(0, 12),
