@@ -25,6 +25,7 @@ type PadCopy = {
   player: string
   coin: string
   start: string
+  slotTaken: string
 }
 
 const copy: Record<Locale, PadCopy> = {
@@ -39,6 +40,7 @@ const copy: Record<Locale, PadCopy> = {
     player: '玩家',
     coin: '投币',
     start: '开始',
+    slotTaken: 'P{n} 已被其他手机占用',
   },
   en: {
     title: 'PhonePad',
@@ -51,6 +53,7 @@ const copy: Record<Locale, PadCopy> = {
     player: 'Player',
     coin: 'COIN',
     start: 'START',
+    slotTaken: 'P{n} is taken by another phone',
   },
   ja: {
     title: 'スマホ手柄',
@@ -63,6 +66,7 @@ const copy: Record<Locale, PadCopy> = {
     player: 'プレイヤー',
     coin: 'コイン',
     start: 'スタート',
+    slotTaken: 'P{n} は他のスマホが使用中です',
   },
 }
 
@@ -208,21 +212,63 @@ function PhonePadPage() {
   const locale = normalizeLocale(rawLocale)
   const t = copy[locale]
   const [status, setStatus] = useState<PadStatus>('connecting')
-  const [slot, setSlot] = useState(0)
+  const [slot, setSlot] = useState(-1)
+  const [takenSlots, setTakenSlots] = useState<Array<number>>([])
+  const [notice, setNotice] = useState('')
   const wsRef = useRef<WebSocket | null>(null)
   const pcRef = useRef<RTCPeerConnection | null>(null)
   const dcRef = useRef<RTCDataChannel | null>(null)
-  const slotRef = useRef(0)
+  const slotRef = useRef(-1)
+  const requestedRef = useRef<number | null>(null)
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pendingCandidates = useRef<Array<RTCIceCandidateInit>>([])
   const remoteSet = useRef(false)
   const connectingRef = useRef(false)
 
   const send = useCallback((button: number, value: number) => {
     const dc = dcRef.current
-    if (dc && dc.readyState === 'open') {
+    if (dc && dc.readyState === 'open' && slotRef.current >= 0) {
       dc.send(JSON.stringify({ p: slotRef.current, b: button, v: value }))
     }
   }, [])
+
+  function showNotice(text: string) {
+    setNotice(text)
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current)
+    noticeTimerRef.current = setTimeout(() => setNotice(''), 2500)
+  }
+
+  // Ask the room for a player slot. The room grants first-come-first-
+  // served; the answer (and every later change) arrives as slot-state.
+  function sendClaim(p: number) {
+    requestedRef.current = p
+    const ws = wsRef.current
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      const frame: PadSignalFrame = { t: 'claim', p }
+      ws.send(JSON.stringify(frame))
+    }
+  }
+
+  function handleSlotState(frame: { you: number; taken: Array<number> }) {
+    setTakenSlots(frame.taken)
+    const requested = requestedRef.current
+    if (requested !== null && frame.taken.includes(requested)) {
+      // Denied: someone else holds the slot we asked for.
+      showNotice(t.slotTaken.replace('{n}', String(requested + 1)))
+      requestedRef.current = null
+    } else if (requested !== null && frame.you === requested) {
+      requestedRef.current = null
+    }
+    if (frame.you >= 0) {
+      setSlot(frame.you)
+      slotRef.current = frame.you
+      return
+    }
+    // Holding nothing: fall back to the lowest free slot automatically.
+    slotRef.current = -1
+    const free = [0, 1, 2, 3].filter((s) => !frame.taken.includes(s))
+    if (free.length > 0) sendClaim(free[0])
+  }
 
   const connect = useCallback(() => {
     if (connectingRef.current) return
@@ -230,6 +276,10 @@ function PhonePadPage() {
     setStatus('connecting')
     remoteSet.current = false
     pendingCandidates.current = []
+    // Re-claim the slot we held (or P1 on first connect) once the new
+    // signaling socket is up; inputs stay blocked until it is granted.
+    const desired = slotRef.current >= 0 ? slotRef.current : 0
+    slotRef.current = -1
 
     const ws = new WebSocket(`${PAD_SIGNAL_BASE}/${roomId}?role=pad`)
     wsRef.current = ws
@@ -270,12 +320,19 @@ function PhonePadPage() {
         })
     }
 
-    ws.onopen = () => startPeer()
+    ws.onopen = () => {
+      startPeer()
+      sendClaim(desired)
+    }
     ws.onmessage = (event) => {
       let frame: PadSignalFrame
       try {
         frame = JSON.parse(String(event.data)) as PadSignalFrame
       } catch {
+        return
+      }
+      if (frame.t === 'slot-state') {
+        handleSlotState(frame)
         return
       }
       if (frame.t === 'host-joined') {
@@ -327,8 +384,7 @@ function PhonePadPage() {
   }, [connect])
 
   function pickSlot(index: number) {
-    setSlot(index)
-    slotRef.current = index
+    sendClaim(index)
   }
 
   const statusText =
@@ -349,7 +405,13 @@ function PhonePadPage() {
         <div className="flex items-center gap-1" role="group" aria-label={t.player}>
           {[0, 1, 2, 3].map((index) => (
             <button
-              className={`rounded-md px-2.5 py-1 text-sm font-semibold ${slot === index ? 'bg-indigo-500 text-white' : 'bg-white/10 text-white/60'}`}
+              className={`rounded-md px-2.5 py-1 text-sm font-semibold ${
+                slot === index
+                  ? 'bg-indigo-500 text-white'
+                  : takenSlots.includes(index)
+                    ? 'bg-white/10 text-white/35'
+                    : 'bg-white/10 text-white/60'
+              }`}
               key={index}
               onClick={() => pickSlot(index)}
               type="button"
@@ -379,6 +441,11 @@ function PhonePadPage() {
           </button>
         ) : null}
       </p>
+      {notice ? (
+        <p aria-live="polite" className="px-4 pt-1 text-sm font-medium text-amber-300">
+          {notice}
+        </p>
+      ) : null}
 
       <div className="flex flex-1 items-center justify-between gap-2 px-[3vmin] pb-[4vmin]">
         <div className="flex flex-col items-center gap-[3vmin]">

@@ -13,6 +13,8 @@
 //   pad -> server    : { t: 'signal', data } — relayed to the host stamped with the sender's pid
 //   host -> server   : { t: 'signal', pid, data } — relayed to that pad only, pid stripped
 //                      (a host frame without pid goes to the room's only pad, for v1 clients)
+//   pad -> server    : { t: 'claim', p: 0..3 } — ask to own player slot p (first come, first served)
+//   server -> pad    : { t: 'slot-state', you: <slot|-1>, taken: [slots owned by other pads] }
 
 const ROOM_PATTERN = /^[A-Za-z0-9_-]{8,32}$/
 const MAX_MESSAGE_BYTES = 65536
@@ -57,6 +59,40 @@ export class PadRoom {
     }
   }
 
+  // Player-slot ownership lives in each pad socket's attachment, so it
+  // survives Durable Object hibernation: taken = scan the live pads.
+  takenSlots(excludeWs) {
+    const taken = new Set()
+    for (const ws of this.pads()) {
+      if (ws === excludeWs) continue
+      const slot = this.attachment(ws).slot
+      if (Number.isInteger(slot)) taken.add(slot)
+    }
+    return taken
+  }
+
+  slotStateFor(ws, excludeWs) {
+    const att = this.attachment(ws)
+    const taken = this.takenSlots(excludeWs)
+    taken.delete(att.slot)
+    return {
+      t: 'slot-state',
+      you: Number.isInteger(att.slot) ? att.slot : -1,
+      taken: Array.from(taken).sort(),
+    }
+  }
+
+  broadcastSlotStates(excludeWs) {
+    for (const ws of this.pads()) {
+      if (ws === excludeWs) continue
+      try {
+        ws.send(JSON.stringify(this.slotStateFor(ws, excludeWs)))
+      } catch {
+        // pad socket already gone
+      }
+    }
+  }
+
   async fetch(request) {
     const url = new URL(request.url)
     const role = url.searchParams.get('role')
@@ -74,10 +110,11 @@ export class PadRoom {
     if (role === 'pad') {
       const taken = new Set(this.pads().map((ws) => this.attachment(ws).pid))
       const pid = newPid(taken)
-      server.serializeAttachment({ role, pid })
+      server.serializeAttachment({ role, pid, slot: null })
       this.state.acceptWebSocket(server, [role])
       try {
         server.send(JSON.stringify({ t: 'welcome', pid }))
+        server.send(JSON.stringify(this.slotStateFor(server)))
       } catch {
         // pad socket already gone
       }
@@ -109,8 +146,25 @@ export class PadRoom {
     } catch {
       return
     }
-    if (!frame || frame.t !== 'signal' || frame.data === undefined) return
+    if (!frame) return
     const sender = this.attachment(ws)
+    if (frame.t === 'claim') {
+      // Player-slot claim, first come first served. Granted when the
+      // slot is free or already the claimer's own; denied otherwise.
+      // Either way every pad gets a fresh slot-state.
+      if (
+        sender.role === 'pad' &&
+        Number.isInteger(frame.p) &&
+        frame.p >= 0 &&
+        frame.p <= 3 &&
+        !this.takenSlots(ws).has(frame.p)
+      ) {
+        ws.serializeAttachment({ ...sender, slot: frame.p })
+      }
+      if (sender.role === 'pad') this.broadcastSlotStates()
+      return
+    }
+    if (frame.t !== 'signal' || frame.data === undefined) return
     if (sender.role === 'pad') {
       const out = JSON.stringify({ t: 'signal', pid: sender.pid, data: frame.data })
       for (const host of this.hosts()) {
@@ -143,6 +197,9 @@ export class PadRoom {
     const att = this.attachment(ws)
     if (att.role === 'pad') {
       this.notifyHost({ t: 'pad-left', pid: att.pid })
+      // The departed pad's slot is free again; tell the remaining pads
+      // (excluding the closing socket from the taken scan).
+      this.broadcastSlotStates(ws)
     }
     if (att.role === 'host') {
       // The room dies with its host: drop every pad so phones show a

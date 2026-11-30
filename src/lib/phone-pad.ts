@@ -43,5 +43,7 @@ export type PadSignalFrame =
   | { t: 'pad-left'; pid: string }
   | { t: 'host-joined' }
   | { t: 'welcome'; pid: string }
+  | { t: 'claim'; p: number }
+  | { t: 'slot-state'; you: number; taken: Array<number> }
 
 export type PadInputFrame = { p: number; b: number; v: number }
