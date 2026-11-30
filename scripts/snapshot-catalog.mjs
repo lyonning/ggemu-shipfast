@@ -72,6 +72,19 @@ async function mapPool(items, worker) {
 const approved = JSON.parse(await readFile(APPROVED, 'utf8'))
 const approvedSet = new Set(approved)
 
+// Local-only games (config/local-games.json) have no upstream GGEMU entry
+// by design: their detail lives in that registry and ggemu.ts merges it
+// into the catalog/detail paths. They must not fail the snapshot run.
+let localOnlyIds = new Set()
+try {
+  const localGames = JSON.parse(await readFile(resolve(ROOT, 'config/local-games.json'), 'utf8'))
+  localOnlyIds = new Set(
+    (Array.isArray(localGames) ? localGames : [])
+      .map(g => g._approved_id || g._id)
+      .filter(Boolean),
+  )
+} catch { /* no local games yet */ }
+
 // Previous snapshot, used to carry over entries for games that have
 // been delisted upstream (see the missing-detail handling below).
 let prevSnapshot = []
@@ -124,13 +137,16 @@ const details = await mapPool(approved, async (approvedId) => {
 const games = details.filter(Boolean)
 const missing = approved.filter((id, i) => !details[i])
 
-// A game missing from the detail results is one of two cases:
+// A game missing from the detail results is one of three cases:
 // - Still listed in the upstream search inventory: its detail fetch
 //   failed transiently. It stays in missing_detail and fails the run,
 //   so the caller hears about it and keeps the last good snapshot.
 // - Gone from the upstream inventory entirely: it was delisted. The
 //   catalog here is additions-only, so carry over its previous
 //   snapshot entry instead of failing every future run on it.
+// - A local-only game (config/local-games.json): it has no upstream
+//   detail by design; its detail is served from that registry.
+//   Skip it silently.
 const carriedOver = []
 const stillMissing = []
 for (const id of missing) {
@@ -138,6 +154,8 @@ for (const id of missing) {
   if (!upstreamIdByApprovedId.has(id) && prev) {
     games.push(prev)
     carriedOver.push(id)
+  } else if (localOnlyIds.has(id)) {
+    // Local-only game: detail comes from local-games.json, not upstream.
   } else {
     stillMissing.push(id)
   }
