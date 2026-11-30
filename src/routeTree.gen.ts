@@ -32,6 +32,7 @@ import { Route as GamesGameIdPlayRouteImport } from './routes/games/$gameId/play
 import { Route as UsernameStatusStatusidRouteImport } from './routes/$username/status/$statusid'
 import { Route as UsernameArticleStatusidRouteImport } from './routes/$username/article/$statusid'
 import { Route as LocalePlatformCollectionIdRouteImport } from './routes/$locale.platform.$collectionId'
+import { Route as LocalePadRoomIdRouteImport } from './routes/$locale.pad.$roomId'
 import { Route as LocaleGamesGameIdRouteImport } from './routes/$locale.games.$gameId'
 import { Route as LocaleBlogBlogIdRouteImport } from './routes/$locale.blog.$blogId'
 import { Route as LocaleGamesGameIdPlayRouteImport } from './routes/$locale.games.$gameId.play'
@@ -153,6 +154,11 @@ const LocalePlatformCollectionIdRoute =
     path: '/platform/$collectionId',
     getParentRoute: () => LocaleRoute,
   } as any)
+const LocalePadRoomIdRoute = LocalePadRoomIdRouteImport.update({
+  id: '/pad/$roomId',
+  path: '/pad/$roomId',
+  getParentRoute: () => LocaleRoute,
+} as any)
 const LocaleGamesGameIdRoute = LocaleGamesGameIdRouteImport.update({
   id: '/games/$gameId',
   path: '/games/$gameId',
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/games/$gameId': typeof GamesGameIdRouteWithChildren
   '/$locale/blog/$blogId': typeof LocaleBlogBlogIdRoute
   '/$locale/games/$gameId': typeof LocaleGamesGameIdRouteWithChildren
+  '/$locale/pad/$roomId': typeof LocalePadRoomIdRoute
   '/$locale/platform/$collectionId': typeof LocalePlatformCollectionIdRoute
   '/$username/article/$statusid': typeof UsernameArticleStatusidRoute
   '/$username/status/$statusid': typeof UsernameStatusStatusidRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/games/$gameId': typeof GamesGameIdRouteWithChildren
   '/$locale/blog/$blogId': typeof LocaleBlogBlogIdRoute
   '/$locale/games/$gameId': typeof LocaleGamesGameIdRouteWithChildren
+  '/$locale/pad/$roomId': typeof LocalePadRoomIdRoute
   '/$locale/platform/$collectionId': typeof LocalePlatformCollectionIdRoute
   '/$username/article/$statusid': typeof UsernameArticleStatusidRoute
   '/$username/status/$statusid': typeof UsernameStatusStatusidRoute
@@ -256,6 +264,7 @@ export interface FileRoutesById {
   '/games/$gameId': typeof GamesGameIdRouteWithChildren
   '/$locale/blog/$blogId': typeof LocaleBlogBlogIdRoute
   '/$locale/games/$gameId': typeof LocaleGamesGameIdRouteWithChildren
+  '/$locale/pad/$roomId': typeof LocalePadRoomIdRoute
   '/$locale/platform/$collectionId': typeof LocalePlatformCollectionIdRoute
   '/$username/article/$statusid': typeof UsernameArticleStatusidRoute
   '/$username/status/$statusid': typeof UsernameStatusStatusidRoute
@@ -287,6 +296,7 @@ export interface FileRouteTypes {
     | '/games/$gameId'
     | '/$locale/blog/$blogId'
     | '/$locale/games/$gameId'
+    | '/$locale/pad/$roomId'
     | '/$locale/platform/$collectionId'
     | '/$username/article/$statusid'
     | '/$username/status/$statusid'
@@ -316,6 +326,7 @@ export interface FileRouteTypes {
     | '/games/$gameId'
     | '/$locale/blog/$blogId'
     | '/$locale/games/$gameId'
+    | '/$locale/pad/$roomId'
     | '/$locale/platform/$collectionId'
     | '/$username/article/$statusid'
     | '/$username/status/$statusid'
@@ -345,6 +356,7 @@ export interface FileRouteTypes {
     | '/games/$gameId'
     | '/$locale/blog/$blogId'
     | '/$locale/games/$gameId'
+    | '/$locale/pad/$roomId'
     | '/$locale/platform/$collectionId'
     | '/$username/article/$statusid'
     | '/$username/status/$statusid'
@@ -530,6 +542,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocalePlatformCollectionIdRouteImport
       parentRoute: typeof LocaleRoute
     }
+    '/$locale/pad/$roomId': {
+      id: '/$locale/pad/$roomId'
+      path: '/pad/$roomId'
+      fullPath: '/$locale/pad/$roomId'
+      preLoaderRoute: typeof LocalePadRoomIdRouteImport
+      parentRoute: typeof LocaleRoute
+    }
     '/$locale/games/$gameId': {
       id: '/$locale/games/$gameId'
       path: '/games/$gameId'
@@ -596,6 +615,7 @@ interface LocaleRouteChildren {
   LocaleTermsOfServiceRoute: typeof LocaleTermsOfServiceRoute
   LocaleWishlistRoute: typeof LocaleWishlistRoute
   LocaleGamesGameIdRoute: typeof LocaleGamesGameIdRouteWithChildren
+  LocalePadRoomIdRoute: typeof LocalePadRoomIdRoute
   LocalePlatformCollectionIdRoute: typeof LocalePlatformCollectionIdRoute
   LocaleDealsSteamSteamAppIdRoute: typeof LocaleDealsSteamSteamAppIdRoute
 }
@@ -612,6 +632,7 @@ const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleTermsOfServiceRoute: LocaleTermsOfServiceRoute,
   LocaleWishlistRoute: LocaleWishlistRoute,
   LocaleGamesGameIdRoute: LocaleGamesGameIdRouteWithChildren,
+  LocalePadRoomIdRoute: LocalePadRoomIdRoute,
   LocalePlatformCollectionIdRoute: LocalePlatformCollectionIdRoute,
   LocaleDealsSteamSteamAppIdRoute: LocaleDealsSteamSteamAppIdRoute,
 }

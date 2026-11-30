@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import type { Locale } from '#/lib/ggemu'
+import { PhonePadHost } from '#/components/phone-pad-host'
 import { trackGameEvent } from '#/lib/analytics'
 
 declare global {
@@ -209,6 +210,7 @@ export function LocalGamePlayer({
         </div>
       ) : null}
       <div className="absolute right-2 top-2 z-20 flex gap-2">
+        <PhonePadHost locale={locale} />
         <button
           aria-label={isFullscreen ? t.exitFullscreen : t.fullscreen}
           className="btn btn-sm border border-white/30 bg-black/75 text-white hover:bg-black"
