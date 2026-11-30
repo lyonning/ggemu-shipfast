@@ -18,35 +18,39 @@ type HostCopy = {
   connected: string
   error: string
   close: string
+  endSession: string
 }
 
 const copy: Record<Locale, HostCopy> = {
   'zh-CN': {
     button: '手机手柄',
     title: '用手机当手柄',
-    hint: '用手机扫码，手机立刻变手柄。手机和电脑连同一个 Wi-Fi 时延迟最低。',
+    hint: '用手机扫码，手机立刻变手柄。连上后可以关掉这个窗口，手柄不会断开。手机和电脑连同一个 Wi-Fi 时延迟最低。',
     waiting: '等待手机扫码连接…',
     connected: '手机已连接，可以开始玩了',
-    error: '连接失败，请关闭后重试',
+    error: '连接失败，请结束会话后重试',
     close: '关闭',
+    endSession: '结束会话',
   },
   en: {
     button: 'PhonePad',
     title: 'Use your phone as a gamepad',
-    hint: 'Scan with your phone to turn it into a gamepad. Same Wi-Fi for the lowest latency.',
+    hint: 'Scan with your phone to turn it into a gamepad. Once connected you can close this panel — the pad stays connected. Same Wi-Fi for the lowest latency.',
     waiting: 'Waiting for your phone…',
     connected: 'Phone connected — play away',
-    error: 'Connection failed. Close and try again.',
+    error: 'Connection failed. End the session and try again.',
     close: 'Close',
+    endSession: 'End session',
   },
   ja: {
     button: 'スマホ手柄',
     title: 'スマホをゲームパッドに',
-    hint: 'スマホでスキャンするとゲームパッドになります。同じ Wi-Fi が最低遅延です。',
+    hint: 'スマホでスキャンするとゲームパッドになります。接続後はこの画面を閉じても接続は続きます。同じ Wi-Fi が最低遅延です。',
     waiting: 'スマホの接続を待っています…',
     connected: '接続しました。どうぞプレイしてください',
-    error: '接続に失敗しました。閉じてもう一度お試しください。',
+    error: '接続に失敗しました。セッションを終了してもう一度お試しください。',
     close: '閉じる',
+    endSession: 'セッション終了',
   },
 }
 
@@ -60,11 +64,11 @@ function simulateInput(frame: PadInputFrame) {
   emu?.gameManager?.simulateInput?.(frame.p, frame.b, frame.v)
 }
 
-// Desktop side of PhonePad: shows the pairing QR code, answers the
-// phone's WebRTC offer through the signaling Worker, and forwards data
-// channel input frames into the emulator. Rendered inside the local
-// player's chrome; owns its whole lifecycle (opens on demand, tears
-// everything down on close/unmount).
+// Desktop side of PhonePad. The pairing session (room, signaling
+// socket, peer connection) is owned by this component's lifecycle on
+// the play page — NOT by the QR panel: closing the panel only hides
+// it, the pad stays connected while the user plays. The session ends
+// when the user ends it explicitly or leaves the play page.
 export function PhonePadHost({ locale }: { locale: Locale }) {
   const t = copy[locale]
   const [open, setOpen] = useState(false)
@@ -73,8 +77,11 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
   const [qrDataUrl, setQrDataUrl] = useState('')
   const wsRef = useRef<WebSocket | null>(null)
   const pcRef = useRef<RTCPeerConnection | null>(null)
+  const dcOpenRef = useRef(false)
+  const endingRef = useRef(false)
 
   function teardownPeer() {
+    dcOpenRef.current = false
     pcRef.current?.close()
     pcRef.current = null
   }
@@ -97,8 +104,12 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
     }
     pc.ondatachannel = (event) => {
       const dc = event.channel
-      dc.onopen = () => setStatus('connected')
+      dc.onopen = () => {
+        dcOpenRef.current = true
+        setStatus('connected')
+      }
       dc.onclose = () => {
+        dcOpenRef.current = false
         if (pcRef.current === pc) setStatus('waiting')
       }
       dc.onmessage = (msg) => {
@@ -134,11 +145,11 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
     }
   }
 
-  function openPanel() {
+  function startSession() {
+    endingRef.current = false
     const code = createRoomCode()
     setRoom(code)
     setStatus('waiting')
-    setOpen(true)
     const url = `${window.location.origin}/${locale}/pad/${code}`
     QRCode.toDataURL(url, { margin: 1, width: 232 })
       .then(setQrDataUrl)
@@ -153,7 +164,7 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
         return
       }
       if (frame.t === 'pad-joined') {
-        setStatus('waiting')
+        setStatus((s) => (dcOpenRef.current ? s : 'waiting'))
         setupPeer(ws)
       } else if (frame.t === 'pad-left') {
         teardownPeer()
@@ -162,11 +173,26 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
         void handleSignal(ws, frame.data)
       }
     }
-    ws.onerror = () => setStatus('error')
+    ws.onclose = () => {
+      // Once the data channel is up, signaling is disposable — only
+      // surface an error when the pad never got connected.
+      if (!endingRef.current && !dcOpenRef.current) setStatus('error')
+    }
+    ws.onerror = () => {
+      if (!dcOpenRef.current) setStatus('error')
+    }
   }
 
-  function closePanel() {
+  function openPanel() {
+    if (!wsRef.current) startSession()
+    setOpen(true)
+  }
+
+  function endSession() {
+    endingRef.current = true
     teardownAll()
+    setRoom('')
+    setQrDataUrl('')
     setStatus('idle')
     setOpen(false)
   }
@@ -185,6 +211,11 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
       >
         <i className="ri-smartphone-line" aria-hidden="true" />
         <span className="hidden sm:inline">{t.button}</span>
+        {status === 'connected' ? (
+          <span aria-hidden="true" className="ml-1 inline-block h-2 w-2 rounded-full bg-emerald-400" />
+        ) : status === 'waiting' ? (
+          <span aria-hidden="true" className="ml-1 inline-block h-2 w-2 rounded-full bg-amber-300" />
+        ) : null}
       </button>
       {open ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4">
@@ -198,9 +229,14 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
             <p aria-live="polite" className={`mt-3 text-sm font-medium ${status === 'connected' ? 'text-emerald-400' : status === 'error' ? 'text-red-400' : 'text-amber-300'}`}>
               {status === 'connected' ? t.connected : status === 'error' ? t.error : t.waiting}
             </p>
-            <button className="btn btn-primary btn-sm mt-4 w-full" onClick={closePanel} type="button">
-              {t.close}
-            </button>
+            <div className="mt-4 flex gap-2">
+              <button className="btn btn-primary btn-sm flex-1" onClick={() => setOpen(false)} type="button">
+                {t.close}
+              </button>
+              <button className="btn btn-sm border border-white/25 text-white/80 hover:bg-white/10" onClick={endSession} type="button">
+                {t.endSession}
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
