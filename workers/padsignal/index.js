@@ -1,18 +1,162 @@
 // RetroPlay PhonePad signaling service.
 //
-// Pairs one desktop "host" (the local game player page) with one phone
-// "pad" per room over WebSocket, relays their WebRTC SDP/ICE handshake,
-// then steps aside: game input travels over the WebRTC data channel
-// directly between the two browsers and never passes through here.
+// Pairs one desktop "host" (the local game player page) with up to four
+// phone "pads" per room over WebSocket, relays their WebRTC SDP/ICE
+// handshakes, then steps aside: game input travels over WebRTC data
+// channels directly between the browsers and never passes through here.
 //
-// Protocol (JSON text frames over the WebSocket):
-//   connect          : GET /signal/<room>?role=host|pad (one of each per room)
-//   server -> host   : { t: 'pad-joined' } | { t: 'pad-left' }
-//   client -> server : { t: 'signal', data: <RTCSessionDescriptionInit | RTCIceCandidateInit> }
-//   server -> other  : the same 'signal' frame, relayed verbatim
+// Protocol (JSON text frames):
+//   connect          : GET /signal/<room>?role=host|pad (one host, up to 4 pads)
+//   server -> pad    : { t: 'welcome', pid } (the pad's id in this room)
+//   server -> host   : { t: 'pad-joined', pid } | { t: 'pad-left', pid }
+//   server -> pad    : { t: 'host-joined' } (re-send your offer)
+//   pad -> server    : { t: 'signal', data } — relayed to the host stamped with the sender's pid
+//   host -> server   : { t: 'signal', pid, data } — relayed to that pad only, pid stripped
+//                      (a host frame without pid goes to the room's only pad, for v1 clients)
 
 const ROOM_PATTERN = /^[A-Za-z0-9_-]{8,32}$/
 const MAX_MESSAGE_BYTES = 65536
+const MAX_PADS = 4
+
+function newPid(taken) {
+  let pid = ''
+  do {
+    pid = Math.random().toString(36).slice(2, 8)
+  } while (taken.has(pid))
+  return pid
+}
+
+export class PadRoom {
+  constructor(state) {
+    this.state = state
+  }
+
+  pads() {
+    return this.state.getWebSockets('pad')
+  }
+
+  hosts() {
+    return this.state.getWebSockets('host')
+  }
+
+  attachment(ws) {
+    try {
+      return ws.deserializeAttachment() || {}
+    } catch {
+      return {}
+    }
+  }
+
+  notifyHost(frame) {
+    for (const ws of this.hosts()) {
+      try {
+        ws.send(JSON.stringify(frame))
+      } catch {
+        // host socket already gone; close handler cleans up
+      }
+    }
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url)
+    const role = url.searchParams.get('role')
+    if (role !== 'host' && role !== 'pad') {
+      return new Response('role must be host or pad', { status: 400 })
+    }
+    if (role === 'host' && this.hosts().length > 0) {
+      return new Response('host slot already taken', { status: 409 })
+    }
+    if (role === 'pad' && this.pads().length >= MAX_PADS) {
+      return new Response('room is full', { status: 409 })
+    }
+    const pair = new WebSocketPair()
+    const server = pair[1]
+    if (role === 'pad') {
+      const taken = new Set(this.pads().map((ws) => this.attachment(ws).pid))
+      const pid = newPid(taken)
+      server.serializeAttachment({ role, pid })
+      this.state.acceptWebSocket(server, [role])
+      try {
+        server.send(JSON.stringify({ t: 'welcome', pid }))
+      } catch {
+        // pad socket already gone
+      }
+      this.notifyHost({ t: 'pad-joined', pid })
+    } else {
+      server.serializeAttachment({ role })
+      this.state.acceptWebSocket(server, [role])
+      // Pads that opened the room link before the host panel: tell the
+      // host about each of them, and tell each pad to re-send its offer
+      // (the first one had nowhere to go).
+      for (const pad of this.pads()) {
+        const pid = this.attachment(pad).pid
+        this.notifyHost({ t: 'pad-joined', pid })
+        try {
+          pad.send(JSON.stringify({ t: 'host-joined' }))
+        } catch {
+          // pad socket already gone
+        }
+      }
+    }
+    return new Response(null, { status: 101, webSocket: pair[0] })
+  }
+
+  async webSocketMessage(ws, message) {
+    if (typeof message !== 'string' || message.length > MAX_MESSAGE_BYTES) return
+    let frame
+    try {
+      frame = JSON.parse(message)
+    } catch {
+      return
+    }
+    if (!frame || frame.t !== 'signal' || frame.data === undefined) return
+    const sender = this.attachment(ws)
+    if (sender.role === 'pad') {
+      const out = JSON.stringify({ t: 'signal', pid: sender.pid, data: frame.data })
+      for (const host of this.hosts()) {
+        try {
+          host.send(out)
+        } catch {
+          // host socket already gone
+        }
+      }
+      return
+    }
+    if (sender.role === 'host') {
+      let target = null
+      if (frame.pid) {
+        target = this.pads().find((pad) => this.attachment(pad).pid === frame.pid) || null
+      } else if (this.pads().length === 1) {
+        target = this.pads()[0]
+      }
+      if (target) {
+        try {
+          target.send(JSON.stringify({ t: 'signal', data: frame.data }))
+        } catch {
+          // pad socket already gone
+        }
+      }
+    }
+  }
+
+  async webSocketClose(ws) {
+    const att = this.attachment(ws)
+    if (att.role === 'pad') {
+      this.notifyHost({ t: 'pad-left', pid: att.pid })
+    }
+    if (att.role === 'host') {
+      // The room dies with its host: drop every pad so phones show a
+      // clear "host disconnected" state instead of typing into a void.
+      for (const pad of this.pads()) {
+        try {
+          pad.close(1000, 'host gone')
+        } catch {
+          // already closed
+        }
+      }
+    }
+  }
+}
 
 // Standalone WebRTC handshake diagnostic page (role=host|pad&room=...):
 // logs every signaling/ICE/data-channel step on screen so a failing leg
@@ -69,93 +213,6 @@ ws.onmessage = async (e) => {
 ws.onclose = (e) => log('ws close', e.code)
 ws.onerror = () => log('ws error')
 </script></body>`
-
-export class PadRoom {
-  constructor(state) {
-    this.state = state
-  }
-
-  socketsByRole(role) {
-    return this.state.getWebSockets(role)
-  }
-
-  async fetch(request) {
-    const url = new URL(request.url)
-    const role = url.searchParams.get('role')
-    if (role !== 'host' && role !== 'pad') {
-      return new Response('role must be host or pad', { status: 400 })
-    }
-    const existing = this.socketsByRole(role)
-    if (existing.length > 0) {
-      return new Response(role + ' slot already taken', { status: 409 })
-    }
-    const pair = new WebSocketPair()
-    this.state.acceptWebSocket(pair[1], [role])
-    if (role === 'pad') this.notifyHost({ t: 'pad-joined' })
-    if (role === 'host' && this.socketsByRole('pad').length > 0) {
-      // A pad opened the room link before the host panel: tell the host
-      // a pad is already waiting, and tell the pad to re-send its offer
-      // (the first one had nowhere to go).
-      this.notifyHost({ t: 'pad-joined' })
-      for (const pad of this.socketsByRole('pad')) {
-        try {
-          pad.send(JSON.stringify({ t: 'host-joined' }))
-        } catch {
-          // pad socket already gone
-        }
-      }
-    }
-    return new Response(null, { status: 101, webSocket: pair[0] })
-  }
-
-  notifyHost(frame) {
-    for (const ws of this.socketsByRole('host')) {
-      try {
-        ws.send(JSON.stringify(frame))
-      } catch {
-        // host socket already gone; close handler cleans up
-      }
-    }
-  }
-
-  async webSocketMessage(ws, message) {
-    if (typeof message !== 'string' || message.length > MAX_MESSAGE_BYTES) return
-    let frame
-    try {
-      frame = JSON.parse(message)
-    } catch {
-      return
-    }
-    if (!frame || frame.t !== 'signal' || frame.data === undefined) return
-    const tags = this.state.getTags(ws)
-    const targetRole = tags.includes('host') ? 'pad' : 'host'
-    for (const target of this.socketsByRole(targetRole)) {
-      try {
-        target.send(message)
-      } catch {
-        // peer socket already gone
-      }
-    }
-  }
-
-  async webSocketClose(ws) {
-    const tags = this.state.getTags(ws)
-    if (tags.includes('pad')) {
-      this.notifyHost({ t: 'pad-left' })
-    }
-    if (tags.includes('host')) {
-      // The room dies with its host: drop any pad so it can show a
-      // clear "host disconnected" state instead of typing into a void.
-      for (const pad of this.socketsByRole('pad')) {
-        try {
-          pad.close(1000, 'host gone')
-        } catch {
-          // already closed
-        }
-      }
-    }
-  }
-}
 
 export default {
   async fetch(request, env) {

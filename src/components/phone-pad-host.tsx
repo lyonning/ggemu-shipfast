@@ -16,6 +16,7 @@ type HostCopy = {
   hint: string
   waiting: string
   connected: string
+  padsUnit: string
   error: string
   close: string
   endSession: string
@@ -25,9 +26,10 @@ const copy: Record<Locale, HostCopy> = {
   'zh-CN': {
     button: '手机手柄',
     title: '用手机当手柄',
-    hint: '用手机扫码，手机立刻变手柄。连上后可以关掉这个窗口，手柄不会断开。手机和电脑连同一个 Wi-Fi 时延迟最低。',
+    hint: '用手机扫码，手机立刻变手柄，最多 4 台同场（各自在手机上选 P1–P4）。连上后可以关掉这个窗口，手柄不会断开。手机和电脑连同一个 Wi-Fi 时延迟最低。',
     waiting: '等待手机扫码连接…',
     connected: '手机已连接，可以开始玩了',
+    padsUnit: ' 台',
     error: '连接失败，请结束会话后重试',
     close: '关闭',
     endSession: '结束会话',
@@ -35,9 +37,10 @@ const copy: Record<Locale, HostCopy> = {
   en: {
     button: 'PhonePad',
     title: 'Use your phone as a gamepad',
-    hint: 'Scan with your phone to turn it into a gamepad. Once connected you can close this panel — the pad stays connected. Same Wi-Fi for the lowest latency.',
+    hint: 'Scan with your phone to turn it into a gamepad — up to 4 phones per room (each picks P1–P4 on the phone). Once connected you can close this panel; the pads stay connected. Same Wi-Fi for the lowest latency.',
     waiting: 'Waiting for your phone…',
     connected: 'Phone connected — play away',
+    padsUnit: ' connected',
     error: 'Connection failed. End the session and try again.',
     close: 'Close',
     endSession: 'End session',
@@ -45,9 +48,10 @@ const copy: Record<Locale, HostCopy> = {
   ja: {
     button: 'スマホ手柄',
     title: 'スマホをゲームパッドに',
-    hint: 'スマホでスキャンするとゲームパッドになります。接続後はこの画面を閉じても接続は続きます。同じ Wi-Fi が最低遅延です。',
+    hint: 'スマホでスキャンするとゲームパッドになります。最大 4 台まで同時接続できます（各自 P1–P4 を選択）。接続後はこの画面を閉じても接続は続きます。同じ Wi-Fi が最低遅延です。',
     waiting: 'スマホの接続を待っています…',
     connected: '接続しました。どうぞプレイしてください',
+    padsUnit: ' 台接続中',
     error: '接続に失敗しました。セッションを終了してもう一度お試しください。',
     close: '閉じる',
     endSession: 'セッション終了',
@@ -65,52 +69,59 @@ function simulateInput(frame: PadInputFrame) {
 }
 
 // Desktop side of PhonePad. The pairing session (room, signaling
-// socket, peer connection) is owned by this component's lifecycle on
-// the play page — NOT by the QR panel: closing the panel only hides
-// it, the pad stays connected while the user plays. The session ends
-// when the user ends it explicitly or leaves the play page.
+// socket, one peer connection per phone) is owned by this component's
+// lifecycle on the play page — NOT by the QR panel: closing the panel
+// only hides it, pads stay connected while the user plays. The session
+// ends when the user ends it explicitly or leaves the play page.
 export function PhonePadHost({ locale }: { locale: Locale }) {
   const t = copy[locale]
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<Status>('idle')
+  const [connectedCount, setConnectedCount] = useState(0)
   const [room, setRoom] = useState('')
   const [qrDataUrl, setQrDataUrl] = useState('')
   const wsRef = useRef<WebSocket | null>(null)
-  const pcRef = useRef<RTCPeerConnection | null>(null)
-  const dcOpenRef = useRef(false)
+  const peersRef = useRef(new Map<string, RTCPeerConnection>())
+  const connectedRef = useRef(new Set<string>())
   const endingRef = useRef(false)
 
-  function teardownPeer() {
-    dcOpenRef.current = false
-    pcRef.current?.close()
-    pcRef.current = null
+  function refreshConnectionState() {
+    const count = connectedRef.current.size
+    setConnectedCount(count)
+    setStatus(count > 0 ? 'connected' : 'waiting')
+  }
+
+  function closePeer(pid: string) {
+    peersRef.current.get(pid)?.close()
+    peersRef.current.delete(pid)
+    connectedRef.current.delete(pid)
   }
 
   function teardownAll() {
-    teardownPeer()
+    for (const pid of Array.from(peersRef.current.keys())) closePeer(pid)
     wsRef.current?.close()
     wsRef.current = null
   }
 
-  function setupPeer(ws: WebSocket) {
-    teardownPeer()
+  function setupPeer(pid: string, ws: WebSocket) {
+    closePeer(pid)
     const pc = new RTCPeerConnection({ iceServers: PAD_ICE_SERVERS })
-    pcRef.current = pc
+    peersRef.current.set(pid, pc)
     pc.onicecandidate = (event) => {
       if (event.candidate && ws.readyState === WebSocket.OPEN) {
-        const frame: PadSignalFrame = { t: 'signal', data: event.candidate.toJSON() }
+        const frame: PadSignalFrame = { t: 'signal', pid, data: event.candidate.toJSON() }
         ws.send(JSON.stringify(frame))
       }
     }
     pc.ondatachannel = (event) => {
       const dc = event.channel
       dc.onopen = () => {
-        dcOpenRef.current = true
-        setStatus('connected')
+        connectedRef.current.add(pid)
+        refreshConnectionState()
       }
       dc.onclose = () => {
-        dcOpenRef.current = false
-        if (pcRef.current === pc) setStatus('waiting')
+        connectedRef.current.delete(pid)
+        if (peersRef.current.get(pid) === pc) refreshConnectionState()
       }
       dc.onmessage = (msg) => {
         try {
@@ -125,8 +136,8 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
     }
   }
 
-  async function handleSignal(ws: WebSocket, data: RTCSessionDescriptionInit | RTCIceCandidateInit) {
-    const pc = pcRef.current
+  async function handleSignal(pid: string, ws: WebSocket, data: RTCSessionDescriptionInit | RTCIceCandidateInit) {
+    const pc = peersRef.current.get(pid)
     if (!pc) return
     try {
       if ('type' in data && (data.type === 'offer' || data.type === 'answer')) {
@@ -134,7 +145,7 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
         if (data.type === 'offer') {
           const answer = await pc.createAnswer()
           await pc.setLocalDescription(answer)
-          const frame: PadSignalFrame = { t: 'signal', data: answer }
+          const frame: PadSignalFrame = { t: 'signal', pid, data: answer }
           ws.send(JSON.stringify(frame))
         }
       } else if ('candidate' in data) {
@@ -164,22 +175,22 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
         return
       }
       if (frame.t === 'pad-joined') {
-        setStatus((s) => (dcOpenRef.current ? s : 'waiting'))
-        setupPeer(ws)
+        if (connectedRef.current.size === 0) setStatus('waiting')
+        setupPeer(frame.pid, ws)
       } else if (frame.t === 'pad-left') {
-        teardownPeer()
-        setStatus('waiting')
-      } else if (frame.t === 'signal') {
-        void handleSignal(ws, frame.data)
+        closePeer(frame.pid)
+        refreshConnectionState()
+      } else if (frame.t === 'signal' && frame.pid) {
+        void handleSignal(frame.pid, ws, frame.data)
       }
     }
     ws.onclose = () => {
-      // Once the data channel is up, signaling is disposable — only
-      // surface an error when the pad never got connected.
-      if (!endingRef.current && !dcOpenRef.current) setStatus('error')
+      // Once a data channel is up, signaling is disposable — only
+      // surface an error when no pad ever got connected.
+      if (!endingRef.current && connectedRef.current.size === 0) setStatus('error')
     }
     ws.onerror = () => {
-      if (!dcOpenRef.current) setStatus('error')
+      if (connectedRef.current.size === 0) setStatus('error')
     }
   }
 
@@ -191,6 +202,7 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
   function endSession() {
     endingRef.current = true
     teardownAll()
+    setConnectedCount(0)
     setRoom('')
     setQrDataUrl('')
     setStatus('idle')
@@ -227,7 +239,13 @@ export function PhonePadHost({ locale }: { locale: Locale }) {
             <p className="mt-3 break-all text-[11px] leading-relaxed text-white/50">{padUrl}</p>
             <p className="mt-3 text-sm text-white/80">{t.hint}</p>
             <p aria-live="polite" className={`mt-3 text-sm font-medium ${status === 'connected' ? 'text-emerald-400' : status === 'error' ? 'text-red-400' : 'text-amber-300'}`}>
-              {status === 'connected' ? t.connected : status === 'error' ? t.error : t.waiting}
+              {status === 'connected'
+                ? connectedCount > 1
+                  ? `${t.connected}（${connectedCount}${t.padsUnit}）`
+                  : t.connected
+                : status === 'error'
+                  ? t.error
+                  : t.waiting}
             </p>
             <div className="mt-4 flex gap-2">
               <button className="btn btn-primary btn-sm flex-1" onClick={() => setOpen(false)} type="button">

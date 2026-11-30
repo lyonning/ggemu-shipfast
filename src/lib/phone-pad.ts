@@ -38,9 +38,10 @@ export function createRoomCode(): string {
 }
 
 export type PadSignalFrame =
-  | { t: 'signal'; data: RTCSessionDescriptionInit | RTCIceCandidateInit }
-  | { t: 'pad-joined' }
-  | { t: 'pad-left' }
+  | { t: 'signal'; pid?: string; data: RTCSessionDescriptionInit | RTCIceCandidateInit }
+  | { t: 'pad-joined'; pid: string }
+  | { t: 'pad-left'; pid: string }
   | { t: 'host-joined' }
+  | { t: 'welcome'; pid: string }
 
 export type PadInputFrame = { p: number; b: number; v: number }
