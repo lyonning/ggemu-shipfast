@@ -98,7 +98,7 @@ function getSnapshotGame(id: string): PublicGame | null {
 // be played with the self-hosted EmulatorJS player instead of the GGEMU
 // iframe. The registry is keyed by approved game id.
 const LOCAL_ROM_BASE = 'https://roms.1231533.com'
-const localRomByApprovedId = localRoms as Record<string, { id: string; ext: string; file?: string }>
+const localRomByApprovedId = localRoms as Record<string, { id: string; ext: string; file?: string; core?: string }>
 
 // EmulatorJS core per platform (names follow EmulatorJS 4.2).
 const CORE_BY_PLATFORM: Record<string, string> = {
@@ -121,8 +121,12 @@ function withLocalRom(game: PublicGame, approvedId: string): PublicGame {
   const entry = localRomByApprovedId[approvedId]
     ?? (game.url_slug ? localRomByApprovedId[game.url_slug] : undefined)
     ?? (game._id ? localRomByApprovedId[game._id] : undefined)
-  const core = game.platform ? CORE_BY_PLATFORM[game.platform] : undefined
-  if (!entry || !core) return game
+  if (!entry) return game
+  // An entry may pin its own EmulatorJS core when the platform default
+  // cannot run the game (Guardians / Denjin Makai II black-screens in
+  // the bundled FBNeo build but runs in mame2003_plus).
+  const core = entry.core ?? (game.platform ? CORE_BY_PLATFORM[game.platform] : undefined)
+  if (!core) return game
   // Arcade entries carry an explicit file name: FBNeo identifies the
   // romset by the ZIP's file name (e.g. kof97.zip), so those ROMs are
   // served under their romset name instead of game.zip.
