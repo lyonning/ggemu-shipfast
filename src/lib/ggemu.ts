@@ -9,7 +9,7 @@ import localKeywords from '../../config/local-keywords.json'
 import localGames from '../../config/local-games.json'
 import heroOverrides from '../../config/hero-overrides.json'
 import rankingsData from '../../config/rankings-data.json'
-import { getCollectionDef } from './collections'
+import { SERIES_COLLECTIONS, getCollectionDef } from './collections'
 
 const API_BASE_URL = 'https://ggemu.com'
 
@@ -1043,6 +1043,43 @@ function matchThemeGames(
     pokemon: (game) =>
       nameOf(game).includes('宝可梦') || /pok[eé]mon/i.test(nameOf(game)),
     'three-kingdoms': (game) => textOf(game).includes('三国'),
+    zelda: (game) => nameOf(game).includes('塞尔达') || /zelda/i.test(nameOf(game)),
+    sonic: (game) => nameOf(game).includes('索尼克') || /\bsonic\b/i.test(nameOf(game)),
+    'street-fighter': (game) =>
+      /街头霸王|街霸/.test(nameOf(game)) || /street fighter/i.test(nameOf(game)),
+    'metal-slug': (game) =>
+      nameOf(game).includes('合金弹头') || /metal slug/i.test(nameOf(game)),
+    contra: (game) => nameOf(game).includes('魂斗罗') || /\bcontra\b/i.test(nameOf(game)),
+    castlevania: (game) =>
+      nameOf(game).includes('恶魔城') || /castlevania/i.test(nameOf(game)),
+    'final-fantasy': (game) =>
+      nameOf(game).includes('最终幻想') || /final fantasy/i.test(nameOf(game)),
+    'mega-man': (game) =>
+      nameOf(game).includes('洛克人') || /mega ?man|rockman/i.test(nameOf(game)),
+    kirby: (game) => nameOf(game).includes('卡比') || /kirby/i.test(nameOf(game)),
+    'resident-evil': (game) =>
+      nameOf(game).includes('生化危机') || /resident evil/i.test(nameOf(game)),
+    gta: (game) =>
+      nameOf(game).includes('侠盗猎车') || /grand theft auto|\bgta\b/i.test(nameOf(game)),
+    'dragon-quest': (game) =>
+      nameOf(game).includes('勇者斗恶龙') || /dragon quest/i.test(nameOf(game)),
+    bomberman: (game) =>
+      nameOf(game).includes('炸弹人') || /bomberman/i.test(nameOf(game)),
+    'donkey-kong': (game) =>
+      nameOf(game).includes('大金刚') || /donkey kong/i.test(nameOf(game)),
+    metroid: (game) =>
+      nameOf(game).includes('银河战士') || /metroid/i.test(nameOf(game)),
+    'double-dragon': (game) =>
+      nameOf(game).includes('双截龙') || /double dragon/i.test(nameOf(game)),
+    'yu-gi-oh': (game) =>
+      nameOf(game).includes('游戏王') || /yu-gi-oh/i.test(nameOf(game)),
+    naruto: (game) => nameOf(game).includes('火影忍者') || /naruto/i.test(nameOf(game)),
+    'dragon-ball': (game) =>
+      nameOf(game).includes('龙珠') || /dragon ?ball/i.test(nameOf(game)),
+    'ace-attorney': (game) =>
+      nameOf(game).includes('逆转裁判') || /ace attorney|phoenix wright/i.test(nameOf(game)),
+    'metal-gear': (game) =>
+      nameOf(game).includes('合金装备') || /metal gear/i.test(nameOf(game)),
   }
 
   const matcher = matchers[themeId]
@@ -1083,6 +1120,66 @@ export const getCollectionPageData = createServerFn({ method: 'GET' })
       total: games.length,
     } satisfies CollectionPageData
   })
+
+export type SeriesIndexEntry = {
+  id: string
+  total: number
+  topGame: PublicGame | null
+}
+
+// Series index (/series): every series collection with its game count
+// and most-played cover, ordered by total plays across the series.
+export const getSeriesIndexData = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const catalog = getSnapshotCatalog()
+    const entries = SERIES_COLLECTIONS.map((def) => {
+      const games = matchThemeGames(catalog, def.id)
+      return {
+        id: def.id,
+        total: games.length,
+        topGame: games[0] ?? null,
+        plays: games.reduce((sum, game) => sum + (game.plays_count ?? 0), 0),
+      }
+    })
+      .filter((entry) => entry.total > 0)
+      .sort((a, b) => b.plays - a.plays)
+      .map(({ plays: _plays, ...entry }) => entry)
+
+    return { entries } satisfies { entries: Array<SeriesIndexEntry> }
+  },
+)
+
+export type TwoPlayerPageData = {
+  // Two-player games on the local player: PhonePad-ready (a second
+  // phone can join as P2 by scanning the QR code).
+  phonePad: Array<PublicGame>
+  phonePadTotal: number
+  games: Array<PublicGame>
+  total: number
+}
+
+// Two-player collection (/two-player): every catalog game with
+// players >= 2, with the locally hosted subset first because those
+// support PhonePad (phone-as-gamepad) for the second player.
+export const getTwoPlayerPageData = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const catalog = getSnapshotCatalog()
+    const twoPlayer = catalog
+      .filter((game) => (game.players ?? 1) >= 2)
+      .sort((a, b) => (b.plays_count ?? 0) - (a.plays_count ?? 0))
+      .map((game) =>
+        withLocalRom(game, game.url_slug || game._id || ''),
+      )
+    const phonePad = twoPlayer.filter((game) => game.local_rom)
+
+    return {
+      phonePad: phonePad.slice(0, 40),
+      phonePadTotal: phonePad.length,
+      games: twoPlayer.slice(0, 120),
+      total: twoPlayer.length,
+    } satisfies TwoPlayerPageData
+  },
+)
 
 export type CartridgeEntry = {
   developer: string

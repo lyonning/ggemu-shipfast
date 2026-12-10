@@ -1,6 +1,10 @@
 export type I18nMessages = {
   layout: {
     games: string
+    rankings: string
+    wishlist: string
+    series: string
+    twoPlayer: string
     deals: string
     live: string
     explore: string

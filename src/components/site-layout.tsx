@@ -121,6 +121,18 @@ export function SiteLayout({
                   </Link>
                 </li>
                 <li>
+                  <Link params={{ locale }} to="/$locale/series">
+                    <i className="ri-stack-line" />
+                    {t.series}
+                  </Link>
+                </li>
+                <li>
+                  <Link params={{ locale }} to="/$locale/two-player">
+                    <i className="ri-group-line" />
+                    {t.twoPlayer}
+                  </Link>
+                </li>
+                <li>
                   <Link
                     params={{ locale }}
                     search={{ region: undefined }}
@@ -287,6 +299,22 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               >
                 <i className="ri-trophy-line mr-1" />
                 {t.rankings}
+              </Link>
+              <Link
+                className="link-hover link"
+                params={{ locale }}
+                to="/$locale/series"
+              >
+                <i className="ri-stack-line mr-1" />
+                {t.series}
+              </Link>
+              <Link
+                className="link-hover link"
+                params={{ locale }}
+                to="/$locale/two-player"
+              >
+                <i className="ri-group-line mr-1" />
+                {t.twoPlayer}
               </Link>
               <Link
                 className="link-hover link"

@@ -19,7 +19,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as GamesGameIdRouteImport } from './routes/games/$gameId'
 import { Route as ApiShareImageRouteImport } from './routes/api/share-image'
 import { Route as LocaleWishlistRouteImport } from './routes/$locale.wishlist'
+import { Route as LocaleTwoPlayerRouteImport } from './routes/$locale.two-player'
 import { Route as LocaleTermsOfServiceRouteImport } from './routes/$locale.terms-of-service'
+import { Route as LocaleSeriesRouteImport } from './routes/$locale.series'
 import { Route as LocaleRankingsRouteImport } from './routes/$locale.rankings'
 import { Route as LocaleRandomRouteImport } from './routes/$locale.random'
 import { Route as LocalePrivacyPolicyRouteImport } from './routes/$locale.privacy-policy'
@@ -88,9 +90,19 @@ const LocaleWishlistRoute = LocaleWishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => LocaleRoute,
 } as any)
+const LocaleTwoPlayerRoute = LocaleTwoPlayerRouteImport.update({
+  id: '/two-player',
+  path: '/two-player',
+  getParentRoute: () => LocaleRoute,
+} as any)
 const LocaleTermsOfServiceRoute = LocaleTermsOfServiceRouteImport.update({
   id: '/terms-of-service',
   path: '/terms-of-service',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleSeriesRoute = LocaleSeriesRouteImport.update({
+  id: '/series',
+  path: '/series',
   getParentRoute: () => LocaleRoute,
 } as any)
 const LocaleRankingsRoute = LocaleRankingsRouteImport.update({
@@ -197,7 +209,9 @@ export interface FileRoutesByFullPath {
   '/$locale/privacy-policy': typeof LocalePrivacyPolicyRoute
   '/$locale/random': typeof LocaleRandomRoute
   '/$locale/rankings': typeof LocaleRankingsRoute
+  '/$locale/series': typeof LocaleSeriesRoute
   '/$locale/terms-of-service': typeof LocaleTermsOfServiceRoute
+  '/$locale/two-player': typeof LocaleTwoPlayerRoute
   '/$locale/wishlist': typeof LocaleWishlistRoute
   '/api/share-image': typeof ApiShareImageRoute
   '/games/$gameId': typeof GamesGameIdRouteWithChildren
@@ -227,7 +241,9 @@ export interface FileRoutesByTo {
   '/$locale/privacy-policy': typeof LocalePrivacyPolicyRoute
   '/$locale/random': typeof LocaleRandomRoute
   '/$locale/rankings': typeof LocaleRankingsRoute
+  '/$locale/series': typeof LocaleSeriesRoute
   '/$locale/terms-of-service': typeof LocaleTermsOfServiceRoute
+  '/$locale/two-player': typeof LocaleTwoPlayerRoute
   '/$locale/wishlist': typeof LocaleWishlistRoute
   '/api/share-image': typeof ApiShareImageRoute
   '/games/$gameId': typeof GamesGameIdRouteWithChildren
@@ -258,7 +274,9 @@ export interface FileRoutesById {
   '/$locale/privacy-policy': typeof LocalePrivacyPolicyRoute
   '/$locale/random': typeof LocaleRandomRoute
   '/$locale/rankings': typeof LocaleRankingsRoute
+  '/$locale/series': typeof LocaleSeriesRoute
   '/$locale/terms-of-service': typeof LocaleTermsOfServiceRoute
+  '/$locale/two-player': typeof LocaleTwoPlayerRoute
   '/$locale/wishlist': typeof LocaleWishlistRoute
   '/api/share-image': typeof ApiShareImageRoute
   '/games/$gameId': typeof GamesGameIdRouteWithChildren
@@ -290,7 +308,9 @@ export interface FileRouteTypes {
     | '/$locale/privacy-policy'
     | '/$locale/random'
     | '/$locale/rankings'
+    | '/$locale/series'
     | '/$locale/terms-of-service'
+    | '/$locale/two-player'
     | '/$locale/wishlist'
     | '/api/share-image'
     | '/games/$gameId'
@@ -320,7 +340,9 @@ export interface FileRouteTypes {
     | '/$locale/privacy-policy'
     | '/$locale/random'
     | '/$locale/rankings'
+    | '/$locale/series'
     | '/$locale/terms-of-service'
+    | '/$locale/two-player'
     | '/$locale/wishlist'
     | '/api/share-image'
     | '/games/$gameId'
@@ -350,7 +372,9 @@ export interface FileRouteTypes {
     | '/$locale/privacy-policy'
     | '/$locale/random'
     | '/$locale/rankings'
+    | '/$locale/series'
     | '/$locale/terms-of-service'
+    | '/$locale/two-player'
     | '/$locale/wishlist'
     | '/api/share-image'
     | '/games/$gameId'
@@ -451,11 +475,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleWishlistRouteImport
       parentRoute: typeof LocaleRoute
     }
+    '/$locale/two-player': {
+      id: '/$locale/two-player'
+      path: '/two-player'
+      fullPath: '/$locale/two-player'
+      preLoaderRoute: typeof LocaleTwoPlayerRouteImport
+      parentRoute: typeof LocaleRoute
+    }
     '/$locale/terms-of-service': {
       id: '/$locale/terms-of-service'
       path: '/terms-of-service'
       fullPath: '/$locale/terms-of-service'
       preLoaderRoute: typeof LocaleTermsOfServiceRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/series': {
+      id: '/$locale/series'
+      path: '/series'
+      fullPath: '/$locale/series'
+      preLoaderRoute: typeof LocaleSeriesRouteImport
       parentRoute: typeof LocaleRoute
     }
     '/$locale/rankings': {
@@ -612,7 +650,9 @@ interface LocaleRouteChildren {
   LocalePrivacyPolicyRoute: typeof LocalePrivacyPolicyRoute
   LocaleRandomRoute: typeof LocaleRandomRoute
   LocaleRankingsRoute: typeof LocaleRankingsRoute
+  LocaleSeriesRoute: typeof LocaleSeriesRoute
   LocaleTermsOfServiceRoute: typeof LocaleTermsOfServiceRoute
+  LocaleTwoPlayerRoute: typeof LocaleTwoPlayerRoute
   LocaleWishlistRoute: typeof LocaleWishlistRoute
   LocaleGamesGameIdRoute: typeof LocaleGamesGameIdRouteWithChildren
   LocalePadRoomIdRoute: typeof LocalePadRoomIdRoute
@@ -629,7 +669,9 @@ const LocaleRouteChildren: LocaleRouteChildren = {
   LocalePrivacyPolicyRoute: LocalePrivacyPolicyRoute,
   LocaleRandomRoute: LocaleRandomRoute,
   LocaleRankingsRoute: LocaleRankingsRoute,
+  LocaleSeriesRoute: LocaleSeriesRoute,
   LocaleTermsOfServiceRoute: LocaleTermsOfServiceRoute,
+  LocaleTwoPlayerRoute: LocaleTwoPlayerRoute,
   LocaleWishlistRoute: LocaleWishlistRoute,
   LocaleGamesGameIdRoute: LocaleGamesGameIdRouteWithChildren,
   LocalePadRoomIdRoute: LocalePadRoomIdRoute,

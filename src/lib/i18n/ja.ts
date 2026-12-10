@@ -6,6 +6,8 @@ export const jaMessages = {
     games: 'ホーム',
     rankings: 'ランキング',
     wishlist: 'リクエスト',
+    series: 'シリーズ',
+    twoPlayer: '2人プレイ',
     deals: 'ゲームセール',
     live: 'ゲーム配信',
     explore: '探す',

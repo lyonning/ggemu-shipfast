@@ -219,6 +219,20 @@ function buildSitemapEntries(
     })
     entries.push({
       locale,
+      loc: toAbsoluteLocalizedUrl(origin, locale, '/series'),
+      path: '/series',
+      changefreq: 'weekly',
+      priority: 0.8,
+    })
+    entries.push({
+      locale,
+      loc: toAbsoluteLocalizedUrl(origin, locale, '/two-player'),
+      path: '/two-player',
+      changefreq: 'weekly',
+      priority: 0.8,
+    })
+    entries.push({
+      locale,
       loc: toAbsoluteLocalizedUrl(origin, locale, '/wishlist'),
       path: '/wishlist',
       changefreq: 'weekly',

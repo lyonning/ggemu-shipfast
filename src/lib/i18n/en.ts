@@ -6,6 +6,8 @@ export const enMessages = {
     games: 'Home',
     rankings: 'Rankings',
     wishlist: 'Wishlist',
+    series: 'Series',
+    twoPlayer: '2 Players',
     deals: 'Game Deals',
     live: 'Live',
     explore: 'Explore',

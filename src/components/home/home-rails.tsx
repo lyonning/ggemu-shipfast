@@ -40,6 +40,8 @@ const copy: Record<
     stripCartridges: string
     stripRankings: string
     stripWishlist: string
+    stripSeries: string
+    stripTwoPlayer: string
   }
 > = {
   'zh-CN': {
@@ -64,6 +66,8 @@ const copy: Record<
     stripCartridges: 'FC卡带收藏',
     stripRankings: '排行榜',
     stripWishlist: '愿望单',
+    stripSeries: '游戏系列',
+    stripTwoPlayer: '双人游戏',
   },
   en: {
     playNow: 'Play now',
@@ -87,6 +91,8 @@ const copy: Record<
     stripCartridges: 'FC Cartridges',
     stripRankings: 'Rankings',
     stripWishlist: 'Wishlist',
+    stripSeries: 'Series',
+    stripTwoPlayer: '2 Players',
   },
   ja: {
     playNow: '今すぐプレイ',
@@ -110,6 +116,8 @@ const copy: Record<
     stripCartridges: 'FCカセット収蔵',
     stripRankings: 'ランキング',
     stripWishlist: 'ほしいもの',
+    stripSeries: 'シリーズ',
+    stripTwoPlayer: '2人プレイ',
   },
 }
 
@@ -507,7 +515,7 @@ export function MobileStripNav({ lang }: { lang: Locale }) {
   const t = copy[lang]
   const rows: Array<{
     className: string
-    items: Array<{ collectionId?: string; label: string; to: 'collection' | 'rankings' | 'wishlist' }>
+    items: Array<{ collectionId?: string; label: string; to: 'collection' | 'rankings' | 'series' | 'two-player' | 'wishlist' }>
   }> = [
     {
       className: 'bg-blue-600 text-white',
@@ -530,6 +538,13 @@ export function MobileStripNav({ lang }: { lang: Locale }) {
         { label: t.stripWishlist, to: 'wishlist' },
       ],
     },
+    {
+      className: 'bg-emerald-600 text-white',
+      items: [
+        { label: t.stripSeries, to: 'series' },
+        { label: t.stripTwoPlayer, to: 'two-player' },
+      ],
+    },
   ]
 
   return (
@@ -546,6 +561,13 @@ export function MobileStripNav({ lang }: { lang: Locale }) {
             if (item.to === 'rankings') {
               return (
                 <Link className={className} key={item.label} params={{ locale: lang }} search={{ board: 'popular' }} to="/$locale/rankings">
+                  {item.label}
+                </Link>
+              )
+            }
+            if (item.to === 'series' || item.to === 'two-player') {
+              return (
+                <Link className={className} key={item.label} params={{ locale: lang }} to={item.to === 'series' ? '/$locale/series' : '/$locale/two-player'}>
                   {item.label}
                 </Link>
               )

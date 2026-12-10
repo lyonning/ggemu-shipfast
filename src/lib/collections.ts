@@ -12,6 +12,9 @@ export type CollectionDef = {
   kind: 'platform' | 'theme'
   // For kind 'platform': the exact catalog platform name to filter by.
   platformName?: string
+  // Theme collections that are game series also appear on the
+  // /$locale/series index page.
+  isSeries?: boolean
   title: LocalizedText
   intro: LocalizedText
 }
@@ -201,6 +204,7 @@ export const THEME_COLLECTIONS: Array<CollectionDef> = [
   {
     id: 'pokemon',
     kind: 'theme',
+    isSeries: true,
     title: {
       'zh-CN': '宝可梦系列',
       en: 'Pokémon Series',
@@ -215,6 +219,7 @@ export const THEME_COLLECTIONS: Array<CollectionDef> = [
   {
     id: 'mario',
     kind: 'theme',
+    isSeries: true,
     title: {
       'zh-CN': '马里奥系列',
       en: 'Mario Series',
@@ -229,6 +234,7 @@ export const THEME_COLLECTIONS: Array<CollectionDef> = [
   {
     id: 'kof',
     kind: 'theme',
+    isSeries: true,
     title: {
       'zh-CN': '拳皇系列',
       en: 'The King of Fighters Series',
@@ -268,7 +274,242 @@ export const THEME_COLLECTIONS: Array<CollectionDef> = [
       ja: '天地を喰らう、三国戦記、三国群英伝——三国志ファンのための一棚。',
     },
   },
+  {
+    id: 'zelda',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '塞尔达传说系列', en: 'The Legend of Zelda Series', ja: 'ゼルダの伝説シリーズ' },
+    intro: {
+      'zh-CN': '从红白机的海拉鲁到时之笛、缩小帽——林克的每一次冒险都在这一页，三角力量集齐了。',
+      en: 'From the NES Hyrule to Ocarina of Time and The Minish Cap — every one of Link’s adventures on one page.',
+      ja: 'ファミコンのハイラルから時のオカリナ、ふしぎのぼうしまで——リンクの冒険をひとまとめに。',
+    },
+  },
+  {
+    id: 'sonic',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '索尼克系列', en: 'Sonic the Hedgehog Series', ja: 'ソニックシリーズ' },
+    intro: {
+      'zh-CN': '蓝色刺猬的速度传奇：MD 三部曲、GBA 的 Advance 系列，金环收集从未停下。',
+      en: 'The blue blur at full speed: the Mega Drive trilogy, the GBA Advance games, and endless gold rings.',
+      ja: '青いハリネズミの速度伝説：メガドライブ三部作からGBAのアドバンスシリーズまで。',
+    },
+  },
+  {
+    id: 'street-fighter',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '街头霸王系列', en: 'Street Fighter Series', ja: 'ストリートファイターシリーズ' },
+    intro: {
+      'zh-CN': '波动拳、升龙拳、旋风腿——格斗游戏的起点，街霸二代的各个版本一次打个够。',
+      en: 'Hadouken, Shoryuken, Tatsumaki — where fighting games began, every Street Fighter II edition included.',
+      ja: '波動拳、昇龍拳、竜巻旋風脚——格闘ゲームの原点、ストIIの各バージョンを一気に。',
+    },
+  },
+  {
+    id: 'metal-slug',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '合金弹头系列', en: 'Metal Slug Series', ja: 'メタルスラッグシリーズ' },
+    intro: {
+      'zh-CN': 'Heavy Machinegun! 从一代到 X、3 代，像素爆炸与俘虏的 Thank You 从未缺席。',
+      en: 'Heavy Machinegun! From the first mission to X and 3 — pixel explosions and grateful POWs throughout.',
+      ja: 'ヘビーマシンガン！初代からX、3まで、ピクセルの爆発と捕虜のサンキューが止まらない。',
+    },
+  },
+  {
+    id: 'contra',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '魂斗罗系列', en: 'Contra Series', ja: '魂斗羅シリーズ' },
+    intro: {
+      'zh-CN': '上上下下左右左右BA——三十条命的传说，红白机到街机的魂斗罗全集。',
+      en: 'Up up down down left right left right B A — the 30-lives legend, from NES to arcade.',
+      ja: '上上下下左右左右BA——30人コードの伝説、ファミコンからアーケードまで。',
+    },
+  },
+  {
+    id: 'castlevania',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '恶魔城系列', en: 'Castlevania Series', ja: '悪魔城ドラキュラシリーズ' },
+    intro: {
+      'zh-CN': '月下夜想曲、晓月圆舞曲、苍月十字架——贝尔蒙特一族与德古拉的百年恩怨。',
+      en: 'Symphony of the Night, Aria of Sorrow, Dawn of Sorrow — the Belmonts versus Dracula, century after century.',
+      ja: '月下の夜想曲、暁月の円舞曲、蒼月の十字架——ベルモンド一族とドラキュラの百年戦争。',
+    },
+  },
+  {
+    id: 'final-fantasy',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '最终幻想系列', en: 'Final Fantasy Series', ja: 'ファイナルファンタジーシリーズ' },
+    intro: {
+      'zh-CN': '从 FC 的像素水晶到 PS1 的 FF7、GBA 的战略版——每个世代的最终幻想都在这里。',
+      en: 'From Famicom crystals to FFVII on PS1 and Tactics Advance on GBA — every generation of Final Fantasy.',
+      ja: 'ファミコンのクリスタルからPS1のFFVII、GBAのタクティクスまで——全世代のFFがここに。',
+    },
+  },
+  {
+    id: 'mega-man',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '洛克人系列', en: 'Mega Man Series', ja: 'ロックマンシリーズ' },
+    intro: {
+      'zh-CN': '打败 Boss 夺取武器：经典洛克人、X 系列、EXE——蓝色机器人小子的全部远征。',
+      en: 'Beat the boss, take the weapon: classic Mega Man, the X series and EXE — the blue bomber’s full campaign.',
+      ja: 'ボスを倒して武器を奪え：クラシック、X、エグゼ——青いロボット少年の全遠征。',
+    },
+  },
+  {
+    id: 'kirby',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '星之卡比系列', en: 'Kirby Series', ja: '星のカービィシリーズ' },
+    intro: {
+      'zh-CN': '吸入、复制、漂浮——粉色圆球在梦之泉、镜之大迷宫和吱吱团里的治愈冒险。',
+      en: 'Inhale, copy, float — the pink puffball’s cozy adventures through Dream Land and the Amazing Mirror.',
+      ja: '吸い込んで、コピーして、ふわふわ——ピンクのまるい彼のほのぼの冒険。',
+    },
+  },
+  {
+    id: 'resident-evil',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '生化危机系列', en: 'Resident Evil Series', ja: 'バイオハザードシリーズ' },
+    intro: {
+      'zh-CN': '洋馆、浣熊市、追迹者——子弹永远不够用的生存恐怖，PS1 与 GBC 版本都在。',
+      en: 'The mansion, Raccoon City, Nemesis — survival horror where ammo is never enough, PS1 and GBC included.',
+      ja: '洋館、ラクーンシティ、ネメシス——弾がいつも足りないサバイバルホラー。',
+    },
+  },
+  {
+    id: 'gta',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '侠盗猎车手系列', en: 'Grand Theft Auto Series', ja: 'グランド・セフト・オート' },
+    intro: {
+      'zh-CN': '罪恶都市的霓虹、唐人街的街头、俯视角的初代——自由城的故事从这里开始。',
+      en: 'Vice City neon, Chinatown streets and the top-down originals — the GTA story starts here.',
+      ja: 'バイスシティのネオン、チャイナタウンの街角、見下ろし型の初代——GTAの物語はここから。',
+    },
+  },
+  {
+    id: 'dragon-quest',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '勇者斗恶龙系列', en: 'Dragon Quest Series', ja: 'ドラゴンクエストシリーズ' },
+    intro: {
+      'zh-CN': '史莱姆出现了！天空三部曲的五代、六代，鸟山明的画风与最正统的回合制冒险。',
+      en: 'A slime draws near! Dragon Quest V and VI from the Zenithian trilogy, Toriyama art and classic turn-based quests.',
+      ja: 'スライムがあらわれた！天空シリーズのVとVI、鳥山明の絵と王道ターン制冒険。',
+    },
+  },
+  {
+    id: 'bomberman',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '炸弹人系列', en: 'Bomberman Series', ja: 'ボンバーマンシリーズ' },
+    intro: {
+      'zh-CN': '放炸弹、躲爆炸、抢道具——一个人闯关热闹，四个人对战更热闹。',
+      en: 'Drop bombs, dodge blasts, grab power-ups — fun solo, chaos with four players.',
+      ja: '爆弾を置いて、爆風を避けて、アイテムを奪え——一人でも四人でも大騒ぎ。',
+    },
+  },
+  {
+    id: 'donkey-kong',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '大金刚系列', en: 'Donkey Kong Series', ja: 'ドンキーコングシリーズ' },
+    intro: {
+      'zh-CN': '从街机上扔木桶的金刚，到 SFC 的超级大金刚、N64 的 3D 猩猩世界。',
+      en: 'From barrel-throwing arcade Kong to Donkey Kong Country and the N64’s 3D jungle.',
+      ja: '樽を投げるアーケードのコングから、スーパードンキーコング、N64の3Dジャングルまで。',
+    },
+  },
+  {
+    id: 'metroid',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '银河战士系列', en: 'Metroid Series', ja: 'メトロイドシリーズ' },
+    intro: {
+      'zh-CN': '超级银河战士、零点任务、融合——萨姆斯在孤独星球上的探索与回溯。',
+      en: 'Super Metroid, Zero Mission and Fusion — Samus exploring and backtracking through lonely planets.',
+      ja: 'スーパーメトロイド、ゼロミッション、フュージョン——サムスの孤独な惑星探索。',
+    },
+  },
+  {
+    id: 'double-dragon',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '双截龙系列', en: 'Double Dragon Series', ja: 'ダブルドラゴンシリーズ' },
+    intro: {
+      'zh-CN': '李氏兄弟的街头清版传奇：一代到超级双截龙，旋风腿踢翻整个街区。',
+      en: 'The Lee brothers’ belt-scrolling legend, from the original to Super Double Dragon.',
+      ja: 'リー兄弟のベルトスクロール伝説。初代からスーパーダブルドラゴンまで。',
+    },
+  },
+  {
+    id: 'yu-gi-oh',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '游戏王系列', en: 'Yu-Gi-Oh! Series', ja: '遊戯王シリーズ' },
+    intro: {
+      'zh-CN': '我的回合，抽卡！真红眼黑龙、青眼白龙——GBA 与 PS1 上的决斗怪兽全集。',
+      en: 'My turn, draw! Red-Eyes, Blue-Eyes and the full Duel Monsters shelf from GBA to PS1.',
+      ja: '俺のターン、ドロー！真紅眼の黒竜、青眼の白龍——GBAとPS1のデュエルモンスターズ全集。',
+    },
+  },
+  {
+    id: 'naruto',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '火影忍者系列', en: 'Naruto Series', ja: 'NARUTO -ナルト- シリーズ' },
+    intro: {
+      'zh-CN': '螺旋丸与千鸟的对决：究极冲击、忍者议会，木叶忍者们的掌机与街机之战。',
+      en: 'Rasengan versus Chidori — Ultimate Impact, Ninja Council and the Leaf Village’s handheld battles.',
+      ja: '螺旋丸と千鳥の対決：ナルティメットインパクト、忍者議会、木ノ葉の忍たちの戦い。',
+    },
+  },
+  {
+    id: 'dragon-ball',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '龙珠系列', en: 'Dragon Ball Series', ja: 'ドラゴンボールシリーズ' },
+    intro: {
+      'zh-CN': '龟派气功！大冒险、超武道传、GT——集齐七颗龙珠，召唤神龙许愿。',
+      en: 'Kamehameha! Advanced Adventure, Supersonic Warriors and GT — gather all seven Dragon Balls.',
+      ja: 'かめはめ波！アドバンスアドベンチャー、超武道伝、GT——ドラゴンボールを7つ集めよう。',
+    },
+  },
+  {
+    id: 'ace-attorney',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '逆转裁判系列', en: 'Ace Attorney Series', ja: '逆転裁判シリーズ' },
+    intro: {
+      'zh-CN': '异议あり！成步堂龙一的法庭逆转剧，GBA 与 NDS 的证词攻防一次看个够。',
+      en: 'Objection! Phoenix Wright’s courtroom turnabouts across GBA and Nintendo DS.',
+      ja: '異議あり！成歩堂龍一の法廷逆転劇、GBAとNDSの証言攻防を一気に。',
+    },
+  },
+  {
+    id: 'metal-gear',
+    kind: 'theme',
+    isSeries: true,
+    title: { 'zh-CN': '合金装备系列', en: 'Metal Gear Series', ja: 'メタルギアシリーズ' },
+    intro: {
+      'zh-CN': '潜入、躲避、纸箱——斯内克的影子摩西岛任务，PS1 的合金装备在此集结。',
+      en: 'Sneak, hide, cardboard box — Snake’s Shadow Moses mission and the PS1 Metal Gear lineup.',
+      ja: '潜入、回避、ダンボール——スネークのシャドー・モセス任務、PS1のメタルギア集結。',
+    },
+  },
 ]
+
+export const SERIES_COLLECTIONS = THEME_COLLECTIONS.filter(
+  (collection) => collection.isSeries,
+)
 
 export const FC_CARTRIDGES_ID = 'fc-cartridges'
 
