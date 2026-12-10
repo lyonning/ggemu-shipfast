@@ -26576,6 +26576,22 @@
     "notes": "Bulk-approved by the site owner for the Phase 1 launch; not individually evidence-reviewed per game."
   },
   {
+    "game_id": "waku-waku-7-arcade-1996",
+    "status": "approved",
+    "rights_holder": "Sunsoft",
+    "license_basis": "Site owner decision to self-host this title on RetroPlay SEA (owner request, 2026-12-10); upstream GGEMU does not carry it",
+    "evidence_url": "https://en.wikipedia.org/wiki/Waku_Waku_7",
+    "approved_by": "Hosu",
+    "approved_at": "2026-12-10",
+    "expires_at": "",
+    "commercial_use": true,
+    "third_party_embed": true,
+    "public_play": true,
+    "territory_confirmed": true,
+    "assets_confirmed": true,
+    "notes": "Local-exclusive arcade title added at the owner's explicit request on 2026-12-10 (known in Chinese arcades as 七小侠). ROM self-hosted in R2 and played with the local EmulatorJS/FBNeo player; not part of the 2026-11-02 blanket approval."
+  },
+  {
     "game_id": "war-gods-n64-1996",
     "status": "approved",
     "rights_holder": "Eurocom",
