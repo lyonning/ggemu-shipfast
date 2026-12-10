@@ -44,7 +44,10 @@ function LocalizedPlayGamePage() {
   const game = Route.useLoaderData()
   const { gameId, locale } = Route.useParams()
   const lang = normalizeLocale(locale)
-  const embedId = encodeURIComponent(game.url_slug || game._id || gameId)
+  // Embed by upstream _id, not url_slug: GGEMU renames slugs over time
+  // (counter-strike-html5 -> counter-strike-1-6-html5-1999) and the old
+  // slug 404s, while the _id resolves to the current slug.
+  const embedId = encodeURIComponent(game._id || game.url_slug || gameId)
   const refcode = encodeURIComponent(siteConfig.GGEMU_REFCODE)
   const isPsp = isPspGame(game)
   const theme = useCurrentSiteTheme()
